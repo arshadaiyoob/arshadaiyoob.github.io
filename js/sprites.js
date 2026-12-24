@@ -29,24 +29,15 @@ function windowAt(x,y){frame(x-5,y-6,11,12,wood);frame(x-4,y-5,9,10,'#589fba');b
 const roofs=[['#81233a','#c43435','#ed5134','#ff8850'],['#273866','#3558a2','#4185cf','#77cbff'],['#512d69','#753f9a','#a05ec4','#dc98ee'],['#984124','#d7661f','#f69823','#ffdb58']]
 function dirt(x,y,w,h){box(x,y,w,h,'#f4c577');for(let j=0;j<w*h/26;j++)box(x+R(w),y+R(h),1+R(3),1,R(2)?'#e7aa60':'#ffe394')}
 const crops=[{name:'Carrot',price:5,cost:1,ms:3000,color:'#ff973d'},{name:'Tomato',price:9,cost:3,ms:5000,color:'#fe5148'},{name:'Pumpkin',price:15,cost:5,ms:8000,color:'#ffb42d'}]
-const fishes=['Silver minnow','River carp','Sun perch','Rainbow trout','Golden koi','Moonfin'].map((name,i)=>({name,price:[5,7,10,14,21,30][i],color:['#93c8e1','#c98f56','#ffb339','#78ceb3','#f66c2e','#b59afc'][i]}))
-const gear=[{name:'Rod',desc:'More time to hook and fewer reel taps'},{name:'Hoe',desc:'Till up to two plots at once'},{name:'Watering can',desc:'Crops grow 30% faster'},{name:'Sickle',desc:'Harvest one extra crop per plot'}]
+const gear=[{name:'Rod',desc:'Casts further, on a stronger line'},{name:'Hoe',desc:'Till up to two plots at once'},{name:'Watering can',desc:'Crops grow 30% faster'},{name:'Sickle',desc:'Harvest one extra crop per plot'}]
 function itemIcon(ctx,id,x,y,k=1){
 let old=g;g=ctx;g.save();g.translate(x,y);g.scale(k,k)
 if(id<3){
 if(id===0)for(let i=0;i<14;i++)box(-6+i*.45,-5+i,12-i*.8,1,crops[id].color)
 else{oval(0,1,id===1?7:9,7,wood);oval(0,1,id===1?6:8,6,crops[id].color);if(id===2)for(let j of [-4,3])box(j,-4,2,11,'#df741c')}
 box(-4,-3,2,4,cream);box(-1,-10,3,6,'#78dd48');box(-5,-8,10,2,'#49953b')
-}else if(id<9){
-let c=fishes[id-3].color
-for(let j=0;j<7;j++)box(10-j,-5+j*.6,1,11-j,c)
-box(-2,-7,5,4,c);oval(-2,0,7,5,ink);oval(-2,0,6,4,c);box(-6,2,8,2,cream);box(-6,-2,2,2,ink)
-for(let j=0;j<id-3;j++)box(-2+j,-2+(j%2)*2,1,2,'white')
-}else if(id===13){frame(-5,-5,11,12,'#ffba43');box(-2,-3,5,7,'#fff8d0');box(-6,-7,13,2,ink);box(-2,-10,5,3,ink)
-}else if(id===11){frame(-9,-4,14,11,'#54c0dd');frame(-6,-9,8,6,'#51a2ca');for(let j=0;j<6;j++)box(4+j,-j,2,3,'#6ec4e6')}
-else{for(let j=0;j<17;j++)box(-8+j,8-j,2,3,tan)
-if(id===9){box(8,-7,1,13,cream);box(7,4,3,4,'#fa5541');frame(-5,3,6,6,'#95a4ba')}
-else{frame(1,-9,11,5,'#bddbe3');if(id===12)box(9,-5,3,8,cream)}}
+}else if(id<9||id>=20){const f=id<9?id-3:id-14,a=fishArt(f,Math.min(1,21/(fishes[f].len+(fishes[f].bill||0))));g.imageSmoothingEnabled=false;g.drawImage(a,-Math.round(a.width/2),-a.mid)
+}else{g.imageSmoothingEnabled=false;g.scale(.8,.8);lay(toolArt(id-9),0,13)}
 g.restore();g=old}
 function bodySprite(x,y,step){
 if(facing==='down')return front(x,y,step)

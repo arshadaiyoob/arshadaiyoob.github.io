@@ -38,12 +38,13 @@
 <div id="say" class="panel" hidden><canvas id="sayFace" width="60" height="60" aria-hidden="true"></canvas><div><b id="sayName"></b><p id="sayText" aria-live="polite"></p><div id="sayAsk"></div></div><span id="sayNext" hidden>▼</span></div>
 <section id="end" class="panel" hidden aria-labelledby="endTitle"><h2 id="endTitle">Everyone is home</h2><p>I’m Arshad Aiyoob. I made this village, and I make apps that are a good deal more useful.</p><div class="grid"><button id="endWork">See my work</button><a href="https://www.linkedin.com/in/arshad-aiyoob-a11ba8189/" target="_blank" rel="noopener">Say hello on LinkedIn</a></div><button id="endStay">Stay in the village</button></section>
 </main>
-<dialog id="rod" aria-label="River fishing">
-<div class="pierHeader"><div><small id="pierZone"></small><b>River fishing</b></div><button id="leaveRod" aria-label="Leave fishing">✕</button></div>
-<canvas id="lake" width="320" height="172" aria-label="Fishing pier with casting line and bobber"></canvas>
-<div class="tackle"><div id="lineHint" aria-live="polite"></div><div id="power"><div></div></div>
-<div class="pierButtons"><button id="cast" autofocus>Cast</button><button id="toShop">Market</button></div>
-<small id="species"></small></div></dialog>
+<dialog id="rod" aria-label="Fishing">
+<canvas id="lake" aria-label="The pier from the side, with fish swimming at different depths"></canvas>
+<div id="pierPlace" class="panel"><b id="pierZone"></b><small id="species"></small></div>
+<div id="pierTools"><button id="openLog" class="panel">Fish log</button><button id="toShop" class="panel">Market</button><button id="leaveRod" class="panel" aria-label="Leave fishing">✕</button></div>
+<div id="tackle"><div id="lineHint" class="panel" aria-live="polite"></div><button id="cast" autofocus>Cast</button></div>
+<div id="catch" class="panel" role="status" hidden><canvas id="catchPic" width="88" height="46" aria-hidden="true"></canvas><div><span id="catchTag"></span><b id="catchName"></b><p id="catchSize"></p><p id="catchWorth"></p></div></div>
+<section id="fishLog" class="panel" aria-labelledby="logTitle" hidden><div class="logTop"><h2 id="logTitle">Fish log</h2><span id="logCount"></span><button id="shutLog" class="panel" aria-label="Close the log">✕</button></div><div id="logList"></div></section></dialog>
 <dialog id="sky" aria-label="Observatory telescope">
 <canvas id="lens" aria-label="Drag or use arrow keys to explore. Center a target, zoom in, and scan it."></canvas>
 <div id="coords"></div><div class="skyTop"><button id="backSky">← Exit</button><div><b>Observatory</b><small id="stamp"></small></div><button id="records">Log</button></div>
@@ -61,9 +62,12 @@
 <script src="js/play.js"></script>
 <script src="js/decor.js"></script>
 <script src="js/inside.js"></script>
+<script src="js/pieces.js"></script>
 <script src="js/rooms.js"></script>
 <script src="js/trials.js"></script>
 <script src="js/story.js"></script>
+<script src="js/fishing.js"></script>
+<script src="js/market.js"></script>
 <script src="js/side.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/profile.js"></script>

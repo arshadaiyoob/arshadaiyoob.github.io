@@ -95,7 +95,7 @@ function plant(at){for(let y=14;y<landH-40;y+=23)for(let x=8;x<landW;x+=25){cons
  for(let k=0;k<3;k++)prop(1232,318+k*9,12,(u,v)=>{for(let j=0;j<3-k%2;j++){oval(u+j*11-10,v-5,5,5,ink);oval(u+j*11-10,v-5,4,4,'#d99a57');oval(u+j*11-10,v-5,2,2,'#a5673c')}},24)}
 function sign0(x,y,s){frame(x-2,y-17,5,18,tan,wood);frame(x-10,y-19,22,10,'#dc9046',wood);box(x-9,y-18,20,1,'#ffcf74');box(x-5,y-15,10,2,wood);for(let j=0;j<4;j++)box(x+s*(3+j),y-18+j,2,8-2*j,wood)}
 function crate0(x,y){x-=8;y-=16;frame(x,y,17,17,'#9c5a37');frame(x+2,y+2,13,13,'#6d3830','#d8964e');for(let j=0;j<11;j++)box(x+3+j,y+3+j,2,2,'#c7824d')}
-function market0(x,y){for(let a of [-21,18])frame(x+a,y-34,4,35,tan);frame(x-24,y-11,49,13,wood);box(x-22,y-10,45,5,tan);for(let j=-3;j<5;j++){let u=x+j*6-3,c=j%2?cream:'#d05439';box(u,y-35,6,12,c);oval(u+3,y-24,3,3,c);box(u,y-34,6,2,'#ffffff55')}for(let j=0;j<7;j++)oval(x-19+j*6,y-12,3,3,['#dc413b','#ffbc40','#65ae4d','#ff973d'][j%4])}
+function market0(x,y){lay(stallArt(),x,y)}
 function fountain(x,y,t){shade(x,y,19);oval(x,y-5,19,9,ink);oval(x,y-6,18,8,'#9aa3b3');oval(x,y-7,15,6,'#5b6577');oval(x,y-7,14,5,'#47d6d0');frame(x-4,y-24,8,18,'#aab3c2');oval(x,y-24,8,3,ink);oval(x,y-25,7,2,'#c7ced9');for(let k=0;k<9;k++){const a=(t/420+k/9)%1;box(x+(k-4)*a*3.2,y-27-10*a*(1-a)*2+a*18,1,2,'#d7fbff')}}
 function wheel(x,y,t){const a=t/900;for(let k=0;k<8;k++){const u=a+k*TAU/8;for(let r=3;r<18;r++)box(x+Math.cos(u)*r*.62,y-18+Math.sin(u)*r,2,2,wood);frame(x+Math.cos(u)*11-3,y-18+Math.sin(u)*18-2,7,5,tan)}oval(x,y-18,3,3,ink)}
 /* The lighthouse. Lit before the storm and after the story. */

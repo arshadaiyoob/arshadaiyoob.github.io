@@ -23,6 +23,6 @@ function profile(tab='work',app=null){keys.clear();stick.on=false;goal=null;sfx.
  for(const b of p.querySelectorAll('[data-visit]'))b.onclick=()=>visit(+b.dataset.visit)
  if(!dlg.open){dlg.showModal();$('#tab-'+tab).focus()}livePals()}
 /* Left and right move between tabs, as tabs should */
-$('#content').addEventListener('keydown',e=>{if(e.target.getAttribute('role')!=='tab')return;const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();const l=[...dlg.querySelectorAll('[role=tab]')],b=l[(l.indexOf(e.target)+d+l.length)%l.length];profile(b.dataset.tabTo);b.focus()})
+$('#content').addEventListener('keydown',e=>{if(e.target.getAttribute('role')!=='tab')return;const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();const l=[...dlg.querySelectorAll('[role=tab]')],b=l[(l.indexOf(e.target)+d+l.length)%l.length];if(b.dataset.shelf){market(+b.dataset.shelf);b.focus();return}profile(b.dataset.tabTo);b.focus()})
 const work=()=>profile('work'),menu=()=>profile('story'),showProject=j=>{modal(repos[j][0],'<p>'+repos[j][2]+'</p>'+link(github+'/'+repos[j][0],'View the code',repos[j][1]));action('Back',()=>dlg.close())}
 function startOver(){modal('Start over?','<p>This clears your sparks, coins and lamps on this device.</p>');action('Yes, start over',()=>{dlg.close();wipe(()=>begin(true))});action('Keep playing',()=>dlg.close())}

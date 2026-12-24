@@ -4,7 +4,7 @@ const lx=layer.getContext('2d'),floors={};let ox=0,oy=0,plots=save.plots,spots=[
 const beds0=[[62,142],[150,142],[238,142]]
 /* Who is in: the four workshops have someone waiting while their spark is loose. Leon is only ever in one place. */
 function hostHere(id){const h=inside[id].host;if(!h)return[];if(id===9&&!(storm()&&!save.lights.includes(1)))return[];if(id===7&&storm()&&!save.lights.includes(1))return[];if(id===0&&storm())return[];const v=villagers[h[0]];return[{...v,x:h[1],y:h[2],dir:h[1]>150?-1:1,walk:false,up:false}]}
-function furnish(id){stuff=inside[id].things();spots=id===0?beds0.map(([x,y],j)=>({x,y,label:'Plot '+(j+1),hi:20,hw:28})):stuff.filter(o=>o.label);hosts=hostHere(id);solids=[...stuff.filter(o=>o.hw).map(o=>[o.x-o.hw-5,o.y-o.d,o.x+o.hw+5,o.y+4]),...hosts.map(h=>[h.x-9,h.y-5,h.x+9,h.y+4])];eye=null}
+function furnish(id){stuff=inside[id].things();spots=id===0?beds0.map(([x,y],j)=>({x,y,label:'Plot '+(j+1),hi:20,hw:28})):stuff.filter(o=>o.label);hosts=hostHere(id);solids=[...id===0?spots.map(q=>[q.x-36,q.y-15,q.x+36,q.y+10]):[],...stuff.filter(o=>o.hw).map(o=>[o.x-o.hw-5,o.y-o.d,o.x+o.hw+5,o.y+4]),...hosts.map(h=>[h.x-9,h.y-5,h.x+9,h.y+4])];eye=null}
 const roomFree=(x,y)=>{if(room===1)return((x-150)/76)**2+((y-157)/32)**2<1;const r=inside[room];return x>r.l+9&&x<r.r-9&&y>r.top(x)+9&&(y<212||y<222&&Math.abs(x-150)<17)&&!solids.some(([a,b,c,d])=>x>a&&x<c&&y>b&&y<d)}
 /* Find a way round the furniture */
 function walkIn(x,y,then){const r=inside[room],S=6,cols=Math.ceil((r.r-r.l)/S)+1,rows=28,at=k=>[r.l+k%cols*S,56+Math.floor(k/cols)*S],id=(a,b)=>clamp(round((b-56)/S),0,rows-1)*cols+clamp(round((a-r.l)/S),0,cols-1),from=id(player.x,player.y),prev=new Map([[from,-1]]),q=[from];let best=from,score=1e9
@@ -42,8 +42,6 @@ function roomLight(r,t){const S=storm(),N=!S&&night(),deep=clamp((S?.46:N?.38:sa
 
 /* ---------- garden: one button, the right tool is picked for you ---------- */
 const plotStage=j=>{const s=plots[j]||0;return s>4?Date.now()>=s?3:4:s}
-function plotsDraw(t){for(const [j,{x,y}] of spots.entries()){const s=plotStage(j),on=dist(x,y+8)<34;frame(x-29,y-18,58,31,s?'#995231':'#6da934',on?'#ffe27a':wood);for(let l=0;l<4;l++)box(x-27,y-15+l*7,54,4,s>2?'#61312b':s?'#c5854d':'#87cd40')
- for(const a of [-16,0,16]){if(s===2)oval(x+a,y-5,2,1,crops[eco.plants[j]].color);if(s>2){const k=s===3?1:clamp(1-(plots[j]-Date.now())/crops[eco.plants[j]].ms,.15,1);if(s===3)itemIcon(g,eco.plants[j],x+a,y-5,.75);const h=round(8*k);box(x+a-1,y-10-h,3,h,'#337733');if(k>.5){box(x+a-5,y-19,4,5,'#56ab36');box(x+a+2,y-20,4,6,'#91df42')}}}}}
 const plotVerb=j=>['Till the soil','Plant '+crops[eco.crop].name.toLowerCase(),'Water','Harvest','Growing'][plotStage(j)]
 function farm(j){const s=plotStage(j),i=s===1?eco.crop:eco.plants[j],crop=crops[i],p=spots[j];if(s===4){toast('Growing. '+Math.ceil((plots[j]-Date.now())/1000)+' seconds left.');return}
  if(s===0){plots[j]=1;let more=eco.levels[1];for(let k=0;k<3&&more;k++)if(!plots[k]){plots[k]=1;more--}spit(p.x,p.y,12,['#995231','#6da934'],60)}
@@ -66,7 +64,3 @@ function stepBoss(f,dt){if(battle.over||locked())return;f.t-=dt;const d=dist(f.x
 function bossHit(f,n){if(battle.over)return;const tired=f.state==='tired';f.hp-=tired?n:Math.min(n,1)*.5;f.flash=T+110;hitStop=.05;shake(3);sfx.hit();spit(f.x,f.y-22,10,tired?['#ffd34a','#fff3b8']:['#987ac8'],100);if(!tired)pop(f.x,f.y-52,'Guarded','#c9a7ff')
  if(f.hp<=0){battle.over=true;f.dead=true;foes=foes.filter(o=>o===f);hitStop=.25;flash=.7;sfx.spark();spit(f.x,f.y-20,60,['#ffd34a','#987ac8','#fff3b8'],170,40);heal(9);const first=!save.victory;save.victory=true;persist();music();later(.5,()=>say(first?[['Arshad','You were guarding something. This seal.'],['Arshad','It fits the vault deep in Wildwood.']]:[['Arshad','Good fight. Same time tomorrow?']]))}}
 function rings(){for(const r of battle.rings){g.strokeStyle='#ffe0a0';g.lineWidth=3;g.globalAlpha=clamp(1.3-r.r/78,0,1);g.beginPath();g.ellipse(r.x,r.y,r.r,r.r/1.7,0,0,7);g.stroke();g.globalAlpha=1}}
-function drawBoss(f,t){const x=round(f.x+(f.state==='wind'||f.state==='aim'?Math.sin(t/18)*2:0)),y=round(f.y-f.z),lit=f.flash>T,red=['wind','aim','rush','jump'].includes(f.state),A=lit?'#fff':'#987ac8',B=lit?'#fff':'#59356f',C=lit?'#fff':'#765aa7',b=f.state==='tired'?round(Math.sin(t/200)*2)+3:round(Math.sin(t/170)*2)
- oval(f.x,f.y+2,22-f.z/6,5,'#4a242e88');frame(x-16,y-30+b,33,30-b,B);frame(x-20,y-46+b,41,30,A);frame(x-15,y-37+b,31,15,'#302038');for(const a of [-1,1]){frame(x+a*20-6,y-24+b*1.5,13,21,C);box(x+a*8-3,y-32+b,6,f.state==='tired'?2:5,red?'#ff4e47':'#8ffff7');frame(x+a*12-5,y-3,11,8,'#634983')}box(x-4,y-13+b/2,9,8,'#ffd85b')
- if(f.state==='tired')for(let k=0;k<3;k++){const u=t/260+k*2.1;box(x+Math.cos(u)*17,y-52+Math.sin(u)*4,3,3,'#ffe27a')}
- frame(100,24,101,9,ink);box(102,26,97,5,'#4a2438');box(102,26,97*Math.max(0,f.hp)/f.full,5,'#ff5a4d');g.font='9px Pixel';g.textAlign='center';g.fillStyle=cream;g.fillText('SENTINEL',150,20)}
