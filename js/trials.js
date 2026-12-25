@@ -6,7 +6,7 @@ const verb=['','Swing','Swing','Drop','']
 function startTrial(j){foes=[];balls=[];bits=[];pops=[];drops=[];trial=makers[j]();trial.j=j;trial.age=0;player.hp=player.max;hearts();resize();Snd.play(j===4?'boat':'trial');hint(how[j]);refresh()}
 function endTrial(win){const j=trial.j;if(trial.over)return;trial.over=true;foes=[];balls=[];player.hp=player.max;player.inv=0;hearts();hint('');if(win){sfx.spark();flash=calmMotion?0:.6}
  const done=()=>wipe(()=>{trial=null;foes=[];bits=[];if(j===4){room=-1;Object.assign(player,{x:light[0],y:light[1]+10});facing='down';cam.fx=cam.fy=null}else roomBack(j);resize();refresh();if(win)won(j);else music()})
- if(win)later(.9,done);else say([[null,trial.lost]],null,[['Try again',()=>startTrial(j)],['Take a break',done]])}
+ if(win){refresh();later(trial.after||.9,done)}else say([[null,trial.lost]],null,[['Try again',()=>startTrial(j)],['Take a break',done]])}
 function roomBack(j){room=j+8;furnish(room);Object.assign(player,{x:spots[2]?clamp(spots[2].x,60,240):150,y:196,vx:0,vy:0,swing:0,dash:0});facing='up'}
 const press=()=>{const a=pressed.act;pressed.act=false;return a}
 const text=(s,x,y,c=cream,z=10,a='center')=>{g.font=z+'px Pixel';g.textAlign=a;g.fillStyle=ink;g.fillText(s,x+1,y+1);g.fillStyle=c;g.fillText(s,x,y)}
@@ -85,22 +85,6 @@ function stack(){const kinds=[['HTML','#c36b31','#ef9b52'],['CSS','#2f73b8','#7c
   lives(this.hp);bitsDraw();for(let i=0;i<9;i++)frame(286,214-i*11,8,9,i<this.pile.length-1?kinds[i%3][1]:'#252244')},
  block(x,y,w,k,i,t){const [n,a,b]=kinds[k];x=round(x-w/2);w=round(w);frame(x,y,w,17,a);box(x+1,y+1,w-2,2,b);box(x+1,y+14,w-2,2,'#00000033');for(let u=x+4;u<x+w-6;u+=9){frame(u,y+5,6,8,k===1?'#b1e4de':k===2?'#fff3b8':'#7a4427');if(k===2)box(u+2,y+7,2,4,Math.sin(t/90+u)>0?'#ff7b2d':'#ffd34a')}if(w>30){const m=n.length*6+6;box(x+w/2-m/2,y+4,m,10,a);text(n,x+w/2,y+12,cream,9)}}}}
 
-/* 5. The lighthouse: the boat goes where you point the light */
-function beam(){const rocks=[],L=2700;let y=320;let s=7;const r=()=>{s=(s*16807)%2147483647;return s/2147483647};let gap=0,row=0;while(y<L-250){const p=y/L;gap=clamp(gap+(r()<.5?-1:1)*(34+r()*42),-72,72);for(const k of [-1,1]){const n=1+Math.floor(r()*2);for(let i=0;i<n;i++)rocks.push({x:gap+k*(52-p*15+i*36+r()*12),y:y+(r()-.5)*22,s:.75+r()*.5})}y+=150-p*22+r()*20}
- return{x:0,v:0,aim:0,y:0,hull:3,safe:0,rocks,L,lost:'The bell fades back into the mist. But it is still ringing.',note(){return Math.round(clamp(this.y/L,0,1)*100)+'% of the way home'},
- step(dt){const [mx]=moveInput();this.aim=clamp(this.aim+mx*230*dt,-118,118);if(stick.point!=null)this.aim=lerp(this.aim,clamp(stick.point,-118,118),1-Math.exp(-dt*7));const drift=Math.sin(this.y/310)*12;this.v=lerp(this.v,clamp((this.aim-this.x)*2.6,-112,112),1-Math.exp(-dt*4.4));this.x=clamp(this.x+(this.v+drift)*dt,-130,130);this.y+=dt*(58+this.y/L*22);this.safe-=dt
-  for(const k of rocks)if(this.safe<=0&&Math.abs(k.x-this.x)<8+9*k.s&&Math.abs(k.y-this.y)<5+6*k.s){this.hull--;this.safe=2;this.v=-this.v;this.x+=Math.sign(this.x-k.x||1)*12;shake(8);sfx.hurt();sfx.splash();spit(W/2+this.x,this.by(),24,['#d7fbff','#8b4a2b'],110,30);if(this.hull<=0)return endTrial(false)}
-  if(Math.random()<dt*.35)sfx.bell();if(this.y>L)endTrial(true)},
- by(){return round(H*(H>W?.47:.34))},
- full(t){const cx=W/2,by=this.by(),S=yy=>by+(yy-this.y);box(0,0,W,H,'#0b1230');for(let j=0;j<130;j++){const x=hash(j,1)*W,yy=((hash(j,2)*H-this.y*1+Math.sin(t/700+j)*3)%H+H)%H;box(x,yy,4+hash(j,3)*12,1,'#1d3a63')}
-  const ex=cx+this.aim,sy=H+26,ends=[];for(const e of [-1,1]){const dx=ex-cx,dy=by-sy,m=Math.hypot(dx,dy),k=1.75;ends.push([cx+dx*k+e*46*(m/200+.6),sy+dy*k])}
-  const inBeam=(x,yy)=>{const f=(sy-yy)/(sy-by),mid=cx+(ex-cx)*f;return Math.abs(x-mid)<8+27*f&&yy<sy};g.globalCompositeOperation='lighter';for(const [w,a] of [[1,.10],[.6,.12],[.25,.14]]){g.fillStyle='#ffe9a0';g.globalAlpha=a;const m0=(ends[0][0]+ends[1][0])/2,h=(ends[1][0]-ends[0][0])/2*w;g.beginPath();g.moveTo(cx-6*w,sy);g.lineTo(m0-h,ends[0][1]);g.lineTo(m0+h,ends[0][1]);g.lineTo(cx+6*w,sy);g.fill()}g.globalAlpha=1;g.globalCompositeOperation='source-over'
-  for(let j=0;j<60;j++){const x=hash(j,11)*W,yy=((hash(j,12)*H-this.y*1)%H+H)%H;if(inBeam(x,yy))box(x,yy,6,1,'#9fd8e8aa')}
-  for(const k of rocks){const x=cx+k.x,yy=S(k.y);if(yy<-24||yy>H+24)continue;const lit=inBeam(x,yy)||Math.hypot(x-cx-this.x,yy-by)<34;g.globalAlpha=lit?1:.34;oval(x,yy+4,14*k.s,4*k.s,lit?'#d7fbff':'#1d3a63');oval(x,yy-3,11*k.s,round(8*k.s),'#0a0d20');oval(x,yy-3,11*k.s-1,round(8*k.s)-1,lit?'#8b93a8':'#28325a');if(lit){oval(x-2,yy-6*k.s,6*k.s,round(3*k.s),'#c7ced9')}g.globalAlpha=1}
-  const home=S(this.L+60);if(home<H+80){box(0,home,W,H,'#5fae4c');box(0,home,W,10,'#f6dc9f');box(0,home-2,W,2,'#d7fbff');for(let y=home-34;y<home+10;y+=5)frame(cx-12,y,25,6,'#ba6839',wood)}
-  for(let i=0;i<8;i++)for(const s of [-1,1]){const yy=S(L*(i+1)/9),x=cx+s*(Math.min(W/2-8,158)),on=this.y>L*(i+.6)/9;if(yy<-10||yy>H+10)continue;if(on)warm(x,yy-14,36,'#ff9a3d',.5);oval(x,yy+1,12,4,'#223');oval(x,yy,11,3,'#4c5a3a');post(x,yy,on)}
-  if(!(this.safe>0&&Math.floor(t/80)%2))drawBoat(cx+this.x,by+Math.sin(t/300)*1.6,t);warm(cx+this.x-7,by-10,34,'#ffb75a',.5);rainy>.1&&rainDraw2(t);bitsDraw()
-  const w=Math.min(150,W-120),px=cx-w/2;frame(px,H-18,w,7,'#292640');box(px+1,H-17,(w-2)*clamp(this.y/L,0,1),5,'#ffd34a');for(let i=0;i<3;i++)heartAt(px-34+i*10,H-14,i<this.hull)}}}
-function rainDraw2(t){const x=cam.x,y=cam.y;cam.x=cam.y=0;rainDraw(t);cam.x=x;cam.y=y}
+/* 5. The last crossing is in crossing.js */
 function stepTrial(dt){if(!trial||trial.over||locked())return;trial.age+=dt;cam.shake=Math.max(0,cam.shake-dt*18);trial.step(dt)}
 function paintTrial(t){if(trial.full){g=ctx;g.save();g.translate(round((Math.random()-.5)*cam.shake),round((Math.random()-.5)*cam.shake));trial.full(t);g.restore();if(flash>0){g.globalAlpha=flash;box(0,0,W,H,'#fff');g.globalAlpha=1}}else stage(()=>{trial.draw(t);if(trial.j===0)bitsDraw()},'#120e1c')}

@@ -12,11 +12,12 @@ sprite(x-9,y-23,[
 '......#######.....','....##bbbbbbb#....','...#bttssssssb#...','...#btssssssss#...','..#btssssssssss#..','..#bsssssssssss#..','..#bsssssssssss#..','..#bbss###ss###...','.##bsssssssssss#..','.#sbbsstt#sstt##..','.#sbbsswt#sswt##..','..#bbssssssssss#..','...#bbbsstttssb#..','...#bbbbssssbbb#..','....#bbbbbbbbbb#..','...#r#bbbbbbbb#...','..#orrr######r#...','..#rr#rrrooorr##..','..#ss#dddrrodds#..','..###nnnnnnnn##...','....#nnnn#nnn#....',step==1?'....#####wnnn#....':'....#www##www#....',step==2?'....#####.........':step==1?'.........#####....':'....#####.####....'
 ],{'#':'#211a30',s:'#f9b574',t:'#ffda93',b:'#573036',w:'#fff5da',r:'#e44732',d:'#98243b',o:'#ff933e',n:'#384572'})}
 function coin(x,y){sprite(x-5,y-5,['...oooo...','..oyyyyo..','.oywwwyyo.','oywyaayayo','oywyayyayo','oyyyayaayo','oayyaaayao','.oayyyyyo.','..oaaaao..','...oooo...'],{o:'#8f441d',y:'#ffda22',a:'#ee8811',w:'#fffbd4','y':'#ffda22'})}
-function shade(x,y,w){oval(x,y,w,4,'#48874c')}
-function tree(x,y,k=1){
+let shadeC='#48874c'
+function shade(x,y,w){oval(x,y,w,4,shadeC)}
+function tree(x,y,k=1,own){
 g.save();g.translate(round(x),round(y));g.scale(k,k)
 shade(1,0,13);frame(-4,-11,8,12,wood);box(-2,-8,2,7,tan)
-let hue=R(3),palette=[['#155749','#208157','#37a852','#78cf48','#b2e85e'],['#164d48','#187155','#209950','#53bd4a','#93db4a'],['#185844','#258549','#52ae3e','#98d944','#ceee67']][hue]
+let hue=R(3),palette=own||[['#155749','#208157','#37a852','#78cf48','#b2e85e'],['#164d48','#187155','#209950','#53bd4a','#93db4a'],['#185844','#258549','#52ae3e','#98d944','#ceee67']][hue]
 for(let [a,b,r] of [[0,-14,12],[-7,-15,8],[7,-16,8],[-4,-22,9],[5,-23,8],[0,-28,7]]){
 oval(a,b,r,r-1,palette[0]);oval(a,b-1,r-1,r-2,palette[1]);oval(a,b-3,r-2,r-4,palette[2])
 for(let j=0;j<9;j++){let l=a+R(r*1.5)-r*.8,t=b-R(r*.7)-1;box(l,t,3,2,palette[2+R(2)]);if(j%3==0)box(l,t-1,2,1,palette[3])}}

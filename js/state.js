@@ -3,11 +3,11 @@ const clamp=(v,l,h)=>Math.max(l,Math.min(h,v)),lerp=(a,b,k)=>a+(b-a)*k,TAU=Math.
 const dlg=$('#panel'),rod=$('#rod'),sky=$('#sky')
 const art={},portrait=$('#face'),KEY='aiyoob-village-3'
 const calmMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
-const fresh=()=>({act:0,lights:[],gold:[],lamps:[],coins:0,fish:Array(12).fill(0),caught:Array(12).fill(0),best:Array(12).fill(0),stock:[0,0,0],seeds:[4,0,0],levels:[0,0,0,0,0],plots:[0,0,0],plants:[0,0,0],crop:0,crops:0,jobs:{},sights:[],star:false,cat:0,victory:false,chest:false,finale:false,popped:0,at:null,tracked:null})
+const fresh=()=>({act:0,lights:[],gold:[],lamps:[],coins:0,fish:Array(12).fill(0),caught:Array(12).fill(0),best:Array(12).fill(0),stock:[0,0,0],seeds:[4,0,0],levels:[0,0,0,0,0],plots:[0,0,0],plants:[0,0,0],crop:0,crops:0,jobs:{},sights:[],star:false,cat:0,victory:false,chest:false,finale:false,popped:0,at:null,tracked:null,far:null})
 let save=fresh(),storageOK=true,hasSave=false
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.lights)){save={...fresh(),...d};for(const k of ['fish','caught','best'])save[k]=fresh()[k].map((v,i)=>Number(d[k]?.[i])||0);hasSave=save.act>0}}catch{storageOK=false}
 let eco=save
-function persist(){save.at=room<0?[Math.round(player.x),Math.round(player.y)]:save.at;try{localStorage.setItem(KEY,JSON.stringify(save))}catch{storageOK=false}refresh()}
+function persist(){if(ready&&room<0)save.at=[Math.round(player.x),Math.round(player.y)];if(ready&&save.far)farFlush();try{localStorage.setItem(KEY,JSON.stringify(save))}catch{storageOK=false}refresh()}
 function resetSave(){save=eco=fresh();try{localStorage.removeItem(KEY)}catch{storageOK=false}}
 
 /* ---------- sound: everything is synthesised, nothing is downloaded ---------- */
@@ -30,6 +30,8 @@ const _=0,SONGS={
  storm:{bpm:84,lead:'triangle',parts:()=>1+save.lights.length,chords:[[50,57,62,65],[46,53,58,62],[53,57,60,65],[48,55,60,64]],tune:[[69,_,_,72,74,_,_,_,72,_,_,_,69,_,_,_],[65,_,_,_,67,_,_,_,69,_,_,_,_,_,_,_],[72,_,_,74,77,_,_,_,76,_,_,_,72,_,_,_],[67,_,_,_,_,_,_,_,64,_,_,_,_,_,_,_]]},
  trial:{bpm:138,drive:true,chords:[[50,57,62,65],[50,57,62,65],[46,53,58,62],[48,55,60,64]],tune:[[74,_,_,74,_,_,72,_,74,_,77,_,74,_,72,_],[69,_,_,69,_,_,72,_,69,_,_,_,_,_,_,_],[74,_,_,74,_,_,72,_,70,_,72,_,74,_,77,_],[79,_,_,76,_,_,72,_,_,_,_,_,_,_,_,_]]},
  boat:{bpm:96,drive:true,chords:[[46,53,58,62],[48,55,60,64],[50,57,62,65],[53,57,60,65]],tune:[[70,_,_,_,74,_,_,_,77,_,_,_,74,_,_,_],[72,_,_,_,76,_,_,_,79,_,_,_,_,_,_,_],[77,_,_,_,74,_,_,_,69,_,_,_,74,_,_,_],[72,_,_,_,69,_,_,_,72,_,_,_,_,_,_,_]]},
+ night:{bpm:76,lead:'triangle',parts:()=>2,chords:[[53,60,64,69],[50,57,62,65],[46,53,58,62],[48,55,60,64]],tune:[[72,_,_,_,_,_,69,_,_,_,_,_,64,_,_,_],[65,_,_,_,_,_,_,_,69,_,_,_,_,_,_,_],[70,_,_,_,_,_,74,_,_,_,_,_,69,_,_,_],[67,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_]]},
+ cave:{bpm:58,lead:'triangle',parts:()=>1,chords:[[45,52,57,60],[41,48,53,57],[43,50,55,59],[45,52,57,60]],tune:[[_,_,_,_,81,_,_,_,_,_,_,_,_,_,76,_],[_,_,_,_,_,_,_,_,72,_,_,_,_,_,_,_],[_,_,_,_,74,_,_,_,_,_,71,_,_,_,_,_],[69,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_]]},
  hush:{bpm:60,parts:()=>1,chords:[[50,57]],tune:[Array(16).fill(0)]}}
 const sfx={swing:()=>Snd.hiss(.13,.22,2400,.9),hit:()=>{Snd.tone('square',220,.12,.14,90);Snd.hiss(.08,.3,900)},pop:()=>{Snd.tone('square',300,.22,.12,900);Snd.tone('triangle',600,.3,.12,1500)},hurt:()=>{Snd.tone('sawtooth',260,.3,.16,70);Snd.hiss(.2,.25,500)},coin:()=>{Snd.tone('square',988,.07,.07);Snd.ctx&&Snd.tone('square',1319,.22,.07,1319,Snd.ctx.currentTime+.07)},lamp:()=>{for(const [i,f] of [523,659,784].entries())Snd.ctx&&Snd.tone('triangle',f,.4,.14,f,Snd.ctx.currentTime+i*.06)},dash:()=>Snd.hiss(.18,.25,800,.6),ok:()=>Snd.tone('square',660,.09,.07,880),no:()=>Snd.tone('square',200,.2,.1,120),text:()=>Snd.tone('square',430+Math.random()*90,.03,.022),thunder:()=>{Snd.hiss(2.2,1.1,160,.4,'lowpass');Snd.hiss(.25,.6,2600,.3,'highpass')},spark:()=>{for(let i=0;i<6;i++)Snd.ctx&&Snd.tone('triangle',[523,659,784,1047,1319,1568][i],.6,.12,undefined,Snd.ctx.currentTime+i*.09)},bat:()=>{Snd.hiss(.05,.6,1500,1.5);Snd.tone('triangle',190,.1,.4,120)},bell:()=>{for(const f of [660,1320,1983])Snd.tone('sine',f,1.6,.1)},step:()=>Snd.hiss(.03,.035,1500),splash:()=>Snd.hiss(.4,.25,700,.5)}
 function beep(hz){Snd.tone('square',hz,.18,.06)}

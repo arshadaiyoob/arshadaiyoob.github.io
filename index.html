@@ -27,6 +27,8 @@
 <button class="panel" id="sound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 18 16"><path d="M1 5h3l5-4v14l-5-4H1z"/><path id="waves" d=""/></svg></button>
 <button class="panel" id="menu" aria-label="Menu"><svg viewBox="0 0 16 16"><path d="M1 2h14v2H1zm0 5h14v2H1zm0 5h14v2H1z"/></svg></button></aside>
 <button class="panel" id="mini" aria-label="Map"><canvas id="miniMap" width="330" height="210"></canvas></button>
+<div id="hands" hidden><button class="panel" id="toMake" aria-label="Make things"><canvas width="24" height="24"></canvas><span>Make</span><kbd>C</kbd></button><button class="panel" id="toBuild" aria-label="Build"><canvas width="24" height="24"></canvas><span>Build</span><kbd>F</kbd></button></div>
+<div id="kit" class="panel" hidden><div id="kitName"></div><div id="kitList"></div><button id="kitDone">Done</button></div>
 <button class="panel" id="goal" hidden><i></i><span id="goalText"></span></button>
 <button class="panel" id="exit" hidden>Go out</button><button class="panel" id="quit" hidden>Leave</button><div id="info" class="panel" hidden></div>
 <button class="panel" id="crop" hidden></button>
@@ -48,8 +50,9 @@
 <dialog id="sky" aria-label="Observatory telescope">
 <canvas id="lens" aria-label="Drag or use arrow keys to explore. Center a target, zoom in, and scan it."></canvas>
 <div id="coords"></div><div class="skyTop"><button id="backSky">← Exit</button><div><b>Observatory</b><small id="stamp"></small></div><button id="records">Log</button></div>
-<div id="aim"><button aria-label="Previous target" id="prev">‹</button><div id="mark"></div><button aria-label="Next target" id="next">›</button></div>
-<div class="scopeBottom"><div id="signal" aria-live="polite"></div><div id="skyKeys"><button aria-label="Zoom out" id="minus">−</button><button id="scan">Scan</button><button aria-label="Zoom in" id="plus">+</button></div><small>Drag or arrows to pan · + / − zoom · Enter scans</small></div>
+<div id="aim"><button aria-label="Previous target" id="prev">‹</button><button id="mark" aria-label="Swing the telescope to it"></button><button aria-label="Next target" id="next">›</button></div>
+<div id="fact" aria-live="polite" hidden></div>
+<div class="scopeBottom"><div id="signal" aria-live="polite"></div><div id="skyKeys"><button aria-label="Zoom out" id="minus">−</button><button id="scan">Scan</button><button aria-label="Zoom in" id="plus">+</button></div><div id="skyHour"><button id="hourBack" aria-label="One hour earlier">‹</button><span id="when"></span><button id="hourOn" aria-label="One hour later">›</button></div></div>
 </dialog>
 <dialog id="panel" aria-labelledby="title"><button id="close" aria-label="Close" autofocus>✕</button><div id="content"></div></dialog>
 <script src="lib/astronomy.js"></script>
@@ -64,10 +67,22 @@
 <script src="js/inside.js"></script>
 <script src="js/pieces.js"></script>
 <script src="js/rooms.js"></script>
+<script src="js/crossing.js"></script>
 <script src="js/trials.js"></script>
 <script src="js/story.js"></script>
 <script src="js/fishing.js"></script>
 <script src="js/market.js"></script>
+<script src="js/far.js"></script>
+<script src="js/farart.js"></script>
+<script src="js/homes.js"></script>
+<script src="js/marks.js"></script>
+<script src="js/farland.js"></script>
+<script src="js/craft.js"></script>
+<script src="js/build.js"></script>
+<script src="js/vista.js"></script>
+<script src="js/under.js"></script>
+<script src="js/quest.js"></script>
+<script src="js/atlas.js"></script>
 <script src="js/side.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/profile.js"></script>

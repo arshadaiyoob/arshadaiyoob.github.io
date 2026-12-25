@@ -1,5 +1,5 @@
 /* The island: one hand-laid map with its own shape in every direction. Painted once, then lit, rained on and lived in. */
-const landW=1760,landH=1200,CELL=5,COLS=landW/CELL,ROWS=landH/CELL,solid=new Uint8Array(COLS*ROWS)
+const landW=1760,landH=1200,CELL=5,COLS=landW/CELL,ROWS=landH/CELL,solid=new Uint8Array(COLS*ROWS),isleWet=new Uint8Array(COLS*ROWS)
 const map=document.createElement('canvas'),bg=map.getContext('2d')
 const titles=['Garden','Arena','Observatory','Vault','About','Guild','Skills','Contact','HashCoders','JWT Lab','UTCE','Portfolio']
 const places=[[610,566],[170,478],[560,196],[130,862],[868,566],[980,522],[1104,566],[1092,742],[908,252],[1480,316],[1480,604],[1186,302]].map(([x,y],id)=>({x,y,id,name:titles[id]}))
@@ -17,12 +17,10 @@ const shore=x=>1000+8*Math.sin(x/57)+5*Math.sin(x/23)+96*Math.exp(-(((x-1330)/72
 function spline(p,gap=4){const out=[];for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],d=p[i+2]||c,n=Math.max(2,Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1])/gap));for(let k=0;k<n;k++){const t=k/n,q=j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t*t*t);out.push([q(0),q(1)])}}out.push(p[p.length-1]);return out}
 const hash=(x,y)=>{let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296}
 const blobs=(x,y,s)=>{const a=x/s,b=y/s,i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j,f=u*u*(3-2*u),k=v*v*(3-2*v);return lerp(lerp(hash(i,j),hash(i+1,j),f),lerp(hash(i,j+1),hash(i+1,j+1),f),k)}
-function zoneAt(x,y){return y>850&&x>690?'Harbor':x<505&&y>290?'Wildwood':x<745&&y<470?'Star Hill':x>1290&&y<535?'Lab Lake':x>1290?'Cricket Ground':y<480?'Mill Road':'Village'}
+function zoneAt(x,y){if(under)return region0(x,y).name+(cryptHere?' Crypt':' Caves');if(farOut(x,y)>0)return farOut(x,y)<40?'The Old Road':(probe(x,y),P.r.name);return y>850&&x>690?'Harbor':x<505&&y>290?'Wildwood':x<745&&y<470?'Star Hill':x>1290&&y<535?'Lab Lake':x>1290?'Cricket Ground':y<480?'Mill Road':'Village'}
 const wild=(x,y)=>clamp((540-x)/90,0,1)*clamp((y-270)/60,0,1)
 let wet,road
 const fill=(x0,y0,x1,y1,v)=>{for(let j=Math.max(0,Math.floor(y0/CELL));j<=Math.min(ROWS-1,Math.floor(y1/CELL));j++)for(let i=Math.max(0,Math.floor(x0/CELL));i<=Math.min(COLS-1,Math.floor(x1/CELL));i++)solid[j*COLS+i]=v}
-const blocked=(x,y)=>{const i=Math.floor(x/CELL),j=Math.floor(y/CELL);return i<1||j<1||i>=COLS-1||j>=ROWS-1||solid[j*COLS+i]}
-const free=(x,y)=>!(blocked(x-4,y-3)||blocked(x+4,y-3)||blocked(x-4,y+1)||blocked(x+4,y+1))
 
 function buildWorld(){
  map.width=landW;map.height=landH;g=bg;seed=4711;solid.fill(0)
@@ -48,7 +46,7 @@ function buildWorld(){
    else{const w=wild(x,y)>hash(x>>1,(y>>1)+99);v=h>.955?(w?K.w2:K.g2):h<.04?(w?K.w3:K.g3):w?K.w:K.g}}
   px[i]=v}
  bg.putImageData(im,0,0)
- for(let j=0;j<ROWS;j++)for(let i=0;i<COLS;i++){const x=i*CELL+2,y=j*CELL+2;if(wet[y*landW+x]>-1||y-shore(x)>2)solid[j*COLS+i]=1}
+ for(let j=0;j<ROWS;j++)for(let i=0;i<COLS;i++){const x=i*CELL+2,y=j*CELL+2;if(wet[y*landW+x]>-1||y-shore(x)>2)solid[j*COLS+i]=isleWet[j*COLS+i]=1}
  const at=(x,y)=>{const i=clamp(round(y),0,landH-1)*landW+clamp(round(x),0,landW-1);return{w:Math.max(wet[i],y-shore(x)),r:road[i]}}
  for(let j=0;j<21000;j++){const x=R(landW),y=R(landH),a=at(x,y);if(a.w>-37&&y>930||a.w>-7||a.r<11||inOval(oval0,x,y)<1||inOval([...hub,72,52],x,y)<1)continue;const w=wild(x,y)>.5;box(x,y-2,1,2,w?'#3f8a45':'#5bb24d');box(x+2,y-1,1,2,w?'#4a9446':'#63b949');box(x-1,y-2,1,1,w?'#8cc255':'#bcdf64')}
  for(let j=0;j<430;j++){const x=R(landW),y=R(landH);if(wild(x,y)>.6&&R(3))continue;for(let k=0;k<R(6);k++){const a=x+R(16),b=y+R(8),q=at(a,b);if(q.w<-9&&q.r>12&&!(b>930&&q.w>-40)&&inOval(oval0,a,b)>1.03&&inOval([...hub,72,52],a,b)>1.05)flower(a,b)}}
@@ -56,7 +54,7 @@ function buildWorld(){
  bridgeH(757,640);bridgeH(792,326);bridgeV(1480,340,400,11,10);bridgeV(955,986,1066,12);bridgeV(300,652,694,9)
  for(const p of places)fill(p.x-31,p.y-46,p.x+31,p.y-1,1)
  fill(hub[0]-15,hub[1]-10,hub[0]+15,hub[1]+3,1);fill(light[0]-18,light[1]-26,light[0]+18,light[1]-3,1);fill(stall.x-24,stall.y-12,stall.x+24,stall.y,1)
- plant(at);coinSpots(at)
+ plant(at);coinSpots(at);openRoads(at)
  for(const p of posts){p.lit=save.lamps.includes(p.i);prop(p.x,p.y,30,(x,y)=>post(x,y,p.lit),14);fill(p.x-2,p.y-2,p.x+2,p.y,1)}
  props.sort((a,b)=>a.y-b.y);wet=road=null}
 function cliff(){const [cx,cy,rx,ry]=terrace;for(let x=cx-rx;x<=cx+rx;x++){const k=Math.sqrt(1-((x-cx)/rx)**2),y=round(cy+ry*k),h=round(4+9*k),stair=Math.abs(x-cx)<12
@@ -80,7 +78,14 @@ function pineTree(x,y){shade(x,y,11);frame(x-2,y-7,5,8,'#5b3a34');const p=['#123
 function palm(x,y){shade(x+2,y,10);for(let j=0;j<27;j++){const u=x+round(Math.sin(j/27*1.4)*6);box(u-1,y-j,4,1,j%4?'#a5673c':'#7a452e');box(u,y-j,1,1,'#d99a57')}const u=x+7,v=y-28;for(const [a,b,c] of [[-1,.1,15],[1,.1,15],[-1,.75,13],[1,.75,13],[-1,-.5,11],[1,-.5,11]])for(let k=0;k<c;k++){const X=u+a*k,Y=v+round(b*k*.8+k*k*.035-3);box(X,Y-1,2,2,'#1f7a4d');box(X,Y-2,1,1,'#7ccf4c');if(k%2)box(X,Y+1,1,3,'#2c9a55')}for(const a of [-2,2])oval(u+a,v,2,2,'#8b4a2b')}
 function rock(x,y,s=1){shade(x,y,8*s);oval(x,y-3*s,7*s,round(5*s),ink);oval(x,y-3*s,7*s-1,round(5*s)-1,'#7d8597');oval(x-1,y-5*s,round(5*s)-1,round(3*s)-1,'#a9b1bf');box(x-3,y-6*s,3,1,'#dfe5ea')}
 const treePic=i=>i<8?bake('tree'+i,40,48,()=>tree(20,42)):i<12?bake('pine'+i,34,56,()=>pineTree(17,50)):i<14?bake('palm'+i,44,56,()=>palm(16,50)):bake('rock'+i,26,20,()=>rock(13,16,i===14?1:.7))
-function plantAt(x,y,i){const c=treePic(i),ox=i<8?20:i<12?17:i<14?16:13,oy=i<8?42:i<12?50:i<14?50:16;prop(x,y,oy,(u,v,t)=>{const s=i>13||calmMotion?0:Math.round(Math.sin(t/520+x*.03+y*.02)*wind);if(!s){g.drawImage(c,u-ox,v-oy);return}const cut=Math.floor(c.height*.5);g.drawImage(c,0,0,c.width,cut,u-ox+s,v-oy,c.width,cut);g.drawImage(c,0,cut,c.width,c.height-cut,u-ox,v-oy+cut,c.width,c.height-cut)},20);fill(x-4,y-5,x+4,y,1)}
+/* Three roads run on through the trees at the edge of the map. Cut last, so nothing else in the village moves */
+function openRoads(at){for(const q of gates){const p=spline(q.road,3);for(let k=props.length-1;k>=0;k--){const o=props[k];if(o.grown&&p.some(([x,y])=>Math.hypot(x-o.x,y-o.y)<25)){props.splice(k,1);fill(o.x-4,o.y-5,o.x+4,o.y,0)}}
+  const near0=new Map;for(const [a,b] of p)for(let y=Math.floor(b-12);y<=b+12;y++)for(let x=Math.floor(a-12);x<=a+12;x++){if(!inIsle(x,y))continue;const k=y*landW+x,d=Math.hypot(x-a,y-b);if(!(near0.get(k)<=d))near0.set(k,d)}
+  for(const [k,d] of near0){const x=k%landW,y=Math.floor(k/landW),e=at(x,y),r=d+.5*(1.6*Math.sin(x/9+y/13)+1.2*Math.sin(y/7-x/17)),h=hash(x>>1,y);if(e.r<9||e.w>-7||r>10.6)continue;box(x,y,1,1,r>=9?'#c09b4f':h>.94?'#e7aa60':hash(x,y*3+7)>.97?'#ffe394':'#f4c577')}
+  for(const [x,y] of p)if(inIsle(x,y)&&at(x,y).w<-3)fill(x-7,y-7,x+7,y+7,0)
+  for(let k=props.length-1;k>=0;k--){const o=props[k];if(o.grown&&Math.abs(o.x-q.x)<(q.dir[1]?84:36)&&o.y-q.y<(q.dir[1]?54:92)&&o.y-q.y>(q.dir[1]?-30:-52)){props.splice(k,1);fill(o.x-4,o.y-5,o.x+4,o.y,0)}}
+  const side=q.dir[1]===0;if(side){prop(q.x,q.y-20,70,(x,y,t)=>drawGateBack(q,t),24);prop(q.x,q.y+26,96,(x,y,t)=>drawGate(q,t),24);for(const o of [-20,26])fill(q.x-9,q.y+o-7,q.x+9,q.y+o,1)}else{prop(q.x,q.y,84,(x,y,t)=>drawGate(q,t),130);for(const [a,b] of [[-70,-22],[22,70]])fill(q.x+a,q.y-6,q.x+b,q.y,1)}}}
+function plantAt(x,y,i){const c=treePic(i),ox=i<8?20:i<12?17:i<14?16:13,oy=i<8?42:i<12?50:i<14?50:16;prop(x,y,oy,(u,v,t)=>{const s=i>13||calmMotion?0:Math.round(Math.sin(t/520+x*.03+y*.02)*wind);if(!s){g.drawImage(c,u-ox,v-oy);return}const cut=Math.floor(c.height*.5);g.drawImage(c,0,0,c.width,cut,u-ox+s,v-oy,c.width,cut);g.drawImage(c,0,cut,c.width,c.height-cut,u-ox,v-oy+cut,c.width,c.height-cut)},20);props[props.length-1].grown=1;fill(x-4,y-5,x+4,y,1)}
 function plant(at){for(let y=14;y<landH-40;y+=23)for(let x=8;x<landW;x+=25){const X=x+R(15),Y=y+R(13),a=at(X,Y),sea=Y-shore(X),w=wild(X,Y)
   if(a.w>-13&&sea<-40||sea>-9)continue
   if(sea>-36){if(R(100)<17&&at(X,Y).r>20)plantAt(X,Y,R(3)?12+R(2):14+R(2));continue}
@@ -108,6 +113,6 @@ function bridgeH(x,y){const b=18;for(let j of [y-14,y+12]){box(x-b-12,j,b*2+25,4
 function bridgeV(x,y0,y1,w,on=-2){for(let y=y0;y<y1;y+=5){frame(x-w,y,w*2+1,6,'#ba6839',wood);box(x-w+1,y+1,w*2-1,3,'#edab5b');box(x-w+1,y+1,w*2-1,1,'#ffd27a')}for(const s of [-1,1])for(let y=y0;y<=y1;y+=18){frame(x+s*w-3,y-5,7,11,wood);frame(x+s*w-3,y-6,7,6,tan);box(x+s*w-1,y-5,3,2,cream)}fill(x-w-4,y0,x+w+4,y1+4,1);fill(x-w+3,y0-12,x+w-3,y1+on,0)}
 /* 24 coins, dropped along the roads by the wind */
 const coins=[];function coinSpots(){coins.length=0;for(const r of roads){const p=spline(r,34);for(let i=2;i<p.length-1&&coins.length<40;i+=5)if(free(...p[i])&&inOval([...hub,72,52],...p[i])>1.1&&!coins.some(c=>Math.hypot(c.x-p[i][0],c.y-p[i][1])<60))coins.push({x:round(p[i][0]),y:round(p[i][1])})}coins.length=Math.min(24,coins.length);coins.forEach((c,i)=>c.taken=save.gold.includes(i))}
-function walkTo(x,y,near=13){const id=(u,v)=>clamp(round(v/CELL),0,ROWS-1)*COLS+clamp(round(u/CELL),0,COLS-1),start=id(player.x,player.y),prev=new Int32Array(COLS*ROWS),q=new Int32Array(COLS*ROWS);let best=start,score=Infinity;q[0]=start;prev[start]=-1
+function walkTo(x,y,near=13){if(under||!inIsle(x,y)||!inIsle(player.x,player.y)||far().gear.raft&&wetAt(player.x,player.y))return farWalk(x,y,near);const id=(u,v)=>clamp(round(v/CELL),0,ROWS-1)*COLS+clamp(round(u/CELL),0,COLS-1),start=id(player.x,player.y),prev=new Int32Array(COLS*ROWS),q=new Int32Array(COLS*ROWS);let best=start,score=Infinity;q[0]=start;prev[start]=-1
  for(let a=0,end=1;a<end;a++){const k=q[a],u=k%COLS*CELL,v=Math.floor(k/COLS)*CELL,r=(x-u)**2+(y-v)**2;if(r<score){best=k;score=r;if(r<=near*near)break}for(const o of [1,-1,COLS,-COLS]){const j=k+o;if(j<0||j>=prev.length||prev[j]||!free(j%COLS*CELL,Math.floor(j/COLS)*CELL))continue;prev[j]=k;q[end++]=j}}
  const route=[];let dir=0;for(let k=best;k!==start&&k>=0;k=prev[k]){if(k-prev[k]!==dir)route.push([k%COLS*CELL,Math.floor(k/COLS)*CELL]);dir=k-prev[k]}return route.reverse()}
