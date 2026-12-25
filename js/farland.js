@@ -121,7 +121,7 @@ let falling=[],hazard=0,hazardSaid=0,herdT=0
 const harsh={frost:['cloak','Too cold out here.','a warm cloak','#a9d8ff'],dunes:['flask','This sun is merciless.','a water flask','#ffcf6a'],ember:['boots','The ground is burning.','iron boots','#ff7a3a']}
 function farBegin(){herd=[];herded=new Map;falling=[];hazard=0;airK=0;caveHere=null}
 function stepFar(dt){const f=far(),out=farOut(player.x,player.y);if(out>0||under||player.x<300||player.y<260||player.x>landW-300||player.y>landH-240)stream();else if(!chunks[0].size)return
- for(const q of falling){q.t+=dt;if(q.t>.55&&!q.hit){q.hit=1;sfx.hit();shake(2);spit(q.x+q.dir*26,q.y-4,18,q.leaf,70,30)}}falling=falling.filter(q=>q.t<.85)
+ for(const q of falling){q.t+=dt;if(q.t>.55&&!q.hit){q.hit=1;sfx.crash({x:q.x,y:q.y});shake(2);spit(q.x+q.dir*26,q.y-4,18,q.leaf,70,30)}}falling=falling.filter(q=>q.t<.85)
  inView(c=>{for(const n of c.nodes.values())if(n.shake>0)n.shake-=dt},20)
  const b=biomeAt();if(b!==airB){airK=Math.max(0,airK-dt*1.6);if(airK<=0)airB=b}else airK=Math.min(1,airK+dt*.7)
  if(under)airK=0;stepHerd(dt);stepWanderers(dt);stepGather(dt);stepBuild(dt);stepRuins(dt);stepNight(dt);stepTrail(dt);if(under)stepCave(dt)

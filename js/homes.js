@@ -48,4 +48,4 @@ const windmillArt=()=>roundTower(16)
 /* Houses you can put up yourself. They are the village's own, so they belong beside each other */
 const hutKinds={hut0:[0,''],hut4:[4,'clayT'],hut10:[10,''],hut9:[9,''],hut11:[11,'']};let huts=[],hutIn=null
 const hutAt=(x,y)=>{if(under)return null;for(const h of huts)if(Math.abs(x-h.x)<=31&&y>h.y-40&&y<h.y)return h;return null}
-function goHome(h){hutIn=h;sfx.ok();wipe(()=>roomIn(12))}
+function goHome(h){hutIn=h;sfx.door();wipe(()=>roomIn(12))}

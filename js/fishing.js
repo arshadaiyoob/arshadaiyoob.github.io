@@ -54,15 +54,15 @@ function fishPress(){const F=fishing;if(F.held||F.log)return;F.held=true;Snd.sta
  else if(F.state==='bite')hookFish(F.biter)
  else if(F.state==='sink'){for(const o of F.school)if(o.nib)scare(o,'You moved, and it swam off.')}
  else if(F.state==='card'&&F.t>.45){$('#catch').hidden=true;toIdle()}}
-function fishRelease(){const F=fishing;if(!F.held)return;F.held=false;if(F.state==='charge'){if(F.t<.12&&!F.latch){F.latch=true;return}F.state='fly';F.t=0;F.goal=landing(F.power);sfx.swing()}}
+function fishRelease(){const F=fishing;if(!F.held)return;F.held=false;if(F.state==='charge'){if(F.t<.12&&!F.latch){F.latch=true;return}F.state='fly';F.t=0;F.goal=landing(F.power);sfx.cast()}}
 function scare(o,note){o.flee=1.3;o.cool=5;o.nib=0;o.keen=0;o.dir=1;if(note){fishing.note=note;fishing.noteT=2.4}}
-function hookFish(o){const F=fishing;F.state='fight';F.t=0;o.nib=0;F.lure={x:o.x,d:o.d,still:0};F.fight={fish:o,ten:.3,sta:o.loot?0:1,run:0,next:between(.7,1.3),slack:0,red:0,leap:0};for(const q of F.school)if(q!==o)q.keen=q.nib=0;Snd.tone('triangle',300,.18,.2,620);shakeLake(3)}
+function hookFish(o){const F=fishing;F.state='fight';F.t=0;o.nib=0;F.lure={x:o.x,d:o.d,still:0};F.fight={fish:o,ten:.3,sta:o.loot?0:1,run:0,next:between(.7,1.3),slack:0,red:0,leap:0};for(const q of F.school)if(q!==o)q.keen=q.nib=0;sfx.hook();shakeLake(3)}
 function lost(note){const F=fishing,o=F.fight?.fish||F.biter;if(o&&!o.loot)scare(o);sfx.no();toIdle(note,3)}
 const shakeLake=n=>{if(!calmMotion)fishing.shake=Math.max(fishing.shake||0,n)}
 const bottles=['“If found, return to Arshad. LinkedIn is the quickest way.”','“HTML, CSS, JavaScript. The whole island floats on it.”','“By night I build little tools. This one is a bottle.”','“A cart that is nearly right is wrong.” It smells of flour.']
 function landed(){const F=fishing,o=F.fight.fish;F.state='card';F.t=0;let title,line1,line2='',tag=''
  if(o.loot){F.glint=null;F.due=0;if(o.loot==='coins'){const n=Math.round(between(8,18));eco.coins+=n;title='A pouch of coins';line1=n+' coins, a little wet.'}else if(o.loot==='bottle'){eco.coins+=3;title='A note in a bottle';line1=bottles[Math.floor(Math.random()*4)];line2='And three coins.'}else{title='An old boot';line1='Left foot. The other one is still out there.'}sfx.coin()}
- else{const k=o.kind,S=fishes[k],first=!eco.caught[k],record=!first&&eco.best[k]>0&&o.cm>eco.best[k],bonus=first?S.price:record?Math.ceil(S.price/2):0;eco.fish[k]++;eco.caught[k]++;eco.best[k]=Math.max(eco.best[k],o.cm);eco.coins+=bonus;F.school=F.school.filter(q=>q!==o);title=S.name;line1=o.cm+' cm';tag=first?'New in your log':record?'Your record':'';line2='Sells for '+S.price+' coins.'+(bonus?' Bonus: '+bonus+' coins.':'');first||record?sfx.spark():sfx.lamp()}
+ else{const k=o.kind,S=fishes[k],first=!eco.caught[k],record=!first&&eco.best[k]>0&&o.cm>eco.best[k],bonus=first?S.price:record?Math.ceil(S.price/2):0;eco.fish[k]++;eco.caught[k]++;eco.best[k]=Math.max(eco.best[k],o.cm);eco.coins+=bonus;F.school=F.school.filter(q=>q!==o);title=S.name;line1=o.cm+' cm';tag=first?'New in your log':record?'Your record':'';line2='Sells for '+S.price+' coins.'+(bonus?' Bonus: '+bonus+' coins.':'');first||record?sfx.quest():sfx.perfect()}
  persist();pierLine();const c=$('#catchPic'),old=g;c.width=88;c.height=46;g=c.getContext('2d');g.imageSmoothingEnabled=false;if(o.loot)lootArt(o.loot,44,30,2);else{const a=fishArt(o.kind,sizeStep(o)*1.15);g.drawImage(a,Math.round(44-a.width/2),Math.round(24-a.mid))}g=old
  $('#catchTag').textContent=tag;$('#catchTag').hidden=!tag;$('#catchName').textContent=title;$('#catchSize').textContent=line1;$('#catchWorth').textContent=line2;$('#catch').hidden=false;F.got=o}
 function lootArt(what,x,y,k=1){g.save();g.translate(round(x),round(y));g.scale(k,k);if(what==='coins'){oval(0,-4,6,5,ink);oval(0,-4,5,4,'#a5673c');box(-3,-10,6,3,ink);box(-2,-9,4,1,'#ffd34a');box(-2,-6,4,3,'#ffd34a')}else if(what==='bottle'){frame(-3,-9,7,10,'#7fd6b0');frame(-1,-13,3,5,'#c98a4c');box(-1,-6,3,5,cream)}else{frame(-4,-10,6,9,'#7a4c33');frame(-4,-4,11,5,'#7a4c33');box(-3,0,9,1,'#3a2422')}g.restore()}
@@ -71,7 +71,7 @@ function lootArt(what,x,y,k=1){g.save();g.translate(round(x),round(y));g.scale(k
 function stepFishing(dt){const F=fishing;if(F.log)return;F.t+=dt;F.idle+=dt;if(F.noteT>0)F.noteT-=dt;if(F.shake>0)F.shake=Math.max(0,F.shake-dt*14)
  for(const b of F.bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=(b.g??150)*dt;b.life-=dt}F.bits=F.bits.filter(b=>b.life>0)
  if(F.state==='charge'){F.power=(1-Math.cos(F.t*2.5))/2}
- else if(F.state==='fly'&&F.t>=.55){F.state='sink';F.t=0;F.lure={x:F.goal,d:2,still:0,go:0};F.quiet=0;Snd.hiss(.25,.14,900,.6);splashAt(F.goal,9);for(const o of F.school)if(fishes[o.kind].style==='shy'&&Math.abs(o.x-F.goal)<10)scare(o,'The splash scared it.')}
+ else if(F.state==='fly'&&F.t>=.55){F.state='sink';F.t=0;F.lure={x:F.goal,d:2,still:0,go:0};F.quiet=0;sfx.plop();splashAt(F.goal,9);for(const o of F.school)if(fishes[o.kind].style==='shy'&&Math.abs(o.x-F.goal)<10)scare(o,'The splash scared it.')}
  else if(F.state==='sink')stepLure(dt)
  else if(F.state==='bite'){const o=F.biter;F.lure.x=o.x;F.lure.d=o.d=Math.min(96,o.d+4*dt);if(F.t>1.05+rodLv()*.25)lost('Too slow. It took the bait.')}
  else if(F.state==='fight')stepFight(dt)
@@ -82,29 +82,29 @@ function stepFishing(dt){const F=fishing;if(F.log)return;F.t+=dt;F.idle+=dt;if(F
  tellLine()}
 function stepLure(dt){const F=fishing,L=F.lure;F.quiet=(F.quiet||0)+dt;if(F.held){L.x-=11*dt;L.d=Math.max(3,L.d-21*dt);L.still=0;L.go=.7;click(dt)}else{L.d=Math.min(94,L.d+12*dt);L.still+=dt;L.go=Math.max(0,(L.go||0)-dt)}if(F.school.some(o=>o.keen||o.nib))F.quiet=0
  if(L.x<=9)return toIdle();if(F.glint&&L.d>=88&&Math.abs(L.x-F.glint.x)<4.5){hookFish({loot:F.glint.what,x:L.x,d:L.d,kind:0,big:0,dir:-1});F.note='Something heavy.';F.noteT=1.6}}
-let clickT=0;const click=dt=>{if((clickT-=dt)<=0){clickT=.075;Snd.tone('square',1500,.012,.018)}}
+let clickT=0;const click=dt=>{if((clickT-=dt)<=0){clickT=.075;sfx.reel()}}
 function stepFish(o,dt){const F=fishing,S=fishes[o.kind],L=F.lure;o.p+=dt*1000;o.cool=Math.max(0,o.cool-dt)
  if(o.flee>0){o.flee=Math.max(0,o.flee-dt);o.x+=o.dir*42*dt;o.d=clamp(o.d+8*dt,5,92);o.tx=null;return}
  const go=(x,d,v)=>{const a=x-o.x,b=(d-o.d)*.6,m=Math.hypot(a,b);if(Math.abs(a)>.6)o.dir=Math.sign(a);const s=Math.min(1,v*dt/(m||1));o.x+=a*s;o.d+=(d-o.d)*s;return m<1.6}
  if(F.state==='sink'&&L&&!o.cool&&!F.school.some(q=>q!==o&&q.nib)||o.nib){const far=Math.hypot(L?L.x-o.x:99,L?(L.d-o.d)*.6:99),moving=(L?.go||0)>0,ok=S.style==='chase'?moving:S.style==='eager'||L&&L.still>(o.keen||o.nib?.05:S.style==='shy'?1.5:.36),sees=S.style==='chase'?34:S.style==='shy'?22:28
   if(F.state!=='sink'||!L){o.nib=o.keen=0;return}
-  if(o.nib){o.dir=Math.sign(L.x-o.x)||o.dir;go(L.x-o.dir*.6,L.d,30);o.nt-=dt;if(o.nt<=0){if(--o.nib<=0)return biteNow(o);o.nt=between(.5,.85);F.tug=.16;Snd.tone('triangle',720,.05,.07,520)}return}
+  if(o.nib){o.dir=Math.sign(L.x-o.x)||o.dir;go(L.x-o.dir*.6,L.d,30);o.nt-=dt;if(o.nt<=0){if(--o.nib<=0)return biteNow(o);o.nt=between(.5,.85);F.tug=.16;sfx.nibble()}return}
   if(ok&&far<(o.keen?sees*1.5:sees)){if(!o.keen){o.keen=1;o.wait=S.style==='shy'?.7:.25}if(o.wait>0){o.wait-=dt;o.dir=Math.sign(L.x-o.x)||o.dir;return}if(go(L.x,L.d,S.style==='chase'?30:S.style==='eager'?24:17)){if(S.style==='chase'||S.style==='eager'&&Math.random()<.6)return biteNow(o);o.nib=(S.nibs||1)+1;o.nt=.01}return}
   if(o.keen){o.keen=0;o.cool=S.style==='chase'?.5:1.1}}
  else o.keen=0
  if(o.rest>0){o.rest-=dt;o.d+=Math.sin(o.p/600)*dt*1.5;return}
  if(o.tx==null){o.tx=between(S.far||18,108);o.td=between(...S.deep)}if(go(o.tx,o.td,S.style==='chase'?13:S.style==='eager'?10:6)){o.tx=null;o.rest=between(.4,2.6)}}
-function biteNow(o){const F=fishing;o.nib=o.keen=0;F.biter=o;if(F.held)return hookFish(o);F.state='bite';F.t=0;shakeLake(2);Snd.tone('square',1050,.12,.09);Snd.ctx&&Snd.tone('square',1400,.16,.09,1400,Snd.ctx.currentTime+.09)}
+function biteNow(o){const F=fishing;o.nib=o.keen=0;F.biter=o;if(F.held)return hookFish(o);F.state='bite';F.t=0;shakeLake(2);sfx.bite()}
 /* What the player sees: it turns away just before it runs */
 const pulling=f=>f.run>0||!!f.warn
 function stepFight(dt){const F=fishing,f=F.fight,o=f.fish,S=o.loot?{pull:0,sta:1,run:[0,0]}:fishes[o.kind],lv=rodLv(),pull=S.pull*(.88+.24*o.big),heavy=o.loot?.7:clamp(S.sta/2,.2,1)
- if(f.sta>0&&!o.loot){if(f.run>0){f.run-=dt;if(f.run<=0){f.run=0;f.next=between(1.15,2);f.leap=0;if(f.up)splashAt(o.x,10);f.up=false}}else if((f.next-=dt)<.28&&f.next>0){if(!f.warn){f.warn=true;Snd.tone('square',760,.05,.05)}}else if(f.next<=0){f.run=f.len=between(...S.run);f.vim=between(.8,1.2);f.warn=false;if(S.leap&&Math.random()<.55){f.leap=1;f.up=true;splashAt(o.x,12);sfx.splash()}else Snd.hiss(.3,.12,500,.6)}}else{f.run=f.leap=0;f.up=f.warn=false}
+ if(f.sta>0&&!o.loot){if(f.run>0){f.run-=dt;if(f.run<=0){f.run=0;f.next=between(1.15,2);f.leap=0;if(f.up)splashAt(o.x,10);f.up=false}}else if((f.next-=dt)<.28&&f.next>0){if(!f.warn){f.warn=true;sfx.tug()}}else if(f.next<=0){f.run=f.len=between(...S.run);f.vim=between(.8,1.2);f.warn=false;if(S.leap&&Math.random()<.55){f.leap=1;f.up=true;splashAt(o.x,12);sfx.splash()}else sfx.plop({rate:.6})}}else{f.run=f.leap=0;f.up=f.warn=false}
  const run=f.run>0;f.sta=Math.max(0,f.sta-dt*(.05+(run?.13:F.held?.06:0))/S.sta)
  if(F.held){click(dt*(run?.4:1));f.slack=Math.max(0,f.slack-dt*2);if(run)f.ten+=(.6+.86*pull)*f.vim*dt/(1+.2*lv);else f.ten+=f.ten<.6?(.6-f.ten)*1.9*dt:-.5*dt;if(!run)o.x-=(17-8*heavy)*(1.12-.34*f.sta)*(1+.12*lv)*dt}
  else if(run){f.ten=lerp(f.ten,.32,1-Math.exp(-dt*6));o.x=Math.min(108,o.x+pull*21*(.45+.55*f.sta)*dt)}
  else{f.ten=Math.max(0,f.ten-.62*dt);o.x=Math.min(108,o.x+1.6*dt);if(f.ten<=.03&&(f.slack+=dt)>2.4)return lost(o.loot?'It sank back into the mud.':'The line went slack and it shook the hook.')}
  o.dir=pulling(f)?1:-1;const want=f.leap?1:o.loot?(F.held?4+(o.x-8)*.4:94):run?Math.min(80,o.d+10):6+(o.x-8)*.55;o.d=lerp(o.d,want,1-Math.exp(-dt*(f.leap?9:1.6)));F.lure={x:o.x,d:o.d,still:0}
- if(f.ten>=1){f.ten=1;f.red+=dt;if(f.red>.12){splashAt(o.x,8);shakeLake(4);Snd.tone('sawtooth',900,.14,.16,120);return lost('Snap! Let go when it runs.')}}else f.red=Math.max(0,f.red-dt);if(f.ten>.8&&F.held&&(f.creak=(f.creak||0)-dt)<=0){f.creak=.12;Snd.tone('sawtooth',170+f.ten*160,.06,.05)}
+ if(f.ten>=1){f.ten=1;f.red+=dt;if(f.red>.12){splashAt(o.x,8);shakeLake(4);sfx.snap();return lost('Snap! Let go when it runs.')}}else f.red=Math.max(0,f.red-dt);if(f.ten>.8&&F.held&&(f.creak=(f.creak||0)-dt)<=0){f.creak=.12;sfx.tense({rate:.75+f.ten*.7})}
  if(o.x<=9){F.state='land';F.t=0;splashAt(9,18);sfx.splash()}}
 function splashAt(x,n){const X=lakeX(x),y=lakeView.top;for(let i=0;i<(calmMotion?n/3:n);i++)fishing.bits.push({x:X+between(-4,4),y,vx:between(-34,34),vy:between(-85,-30),life:between(.3,.7),c:Math.random()<.4?'#fff':'#a8ecff'});fishing.ring={x,t:0}}
 

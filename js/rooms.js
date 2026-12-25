@@ -16,8 +16,8 @@ function roomView(){if(trial){scale=Math.min(innerWidth/300,innerHeight/(innerHe
 function stepRoomCam(dt){const r=inside[room],y0=(room===0?40:r.top(150)-r.h)-12,y1=228,cx=r.r-r.l+16<=W?(r.l+r.r)/2:clamp(player.x,r.l-8+W/2,r.r+8-W/2),cy=y1-y0<=H?(y0+y1)/2:clamp(player.y-24,y0+H/2,y1-H/2),k=eye&&!calmMotion?1-Math.exp(-dt*7):1;eye??=[cx,cy];eye[0]=lerp(eye[0],cx,k);eye[1]=lerp(eye[1],cy,k);ox=round(W/2-eye[0]);oy=round(H/2-eye[1])+(H<300?4:0)}
 function roomIn(id){room=id;goal=null;foes=[];balls=[];drops=[];bits=[];pops=[];plots=save.plots;furnish(id);Object.assign(player,{x:150,y:id===1?182:198,vx:0,vy:0,swing:0,dash:0,inv:0,ang:-Math.PI/2});facing='up';resize();if(id===1)startArena();refresh();if(id>=8&&id<12&&!save.lights.includes(id-8)&&save.act===1)approachTalk(id-8)}
 function enter(id){if(id===3&&!save.victory){say([['Arshad','Locked. There is a sentinel seal pressed into the door.'],['Arshad','Ash trains with a sentinel at the Arena.']]);sfx.no();return}
- save.at=[places[id].x,places[id].y+10];sfx.ok();wipe(()=>roomIn(id))}
-function leave(){const p=room===12?hutIn:places[room];if(!p||fade.on)return;if(talk.on){talk.done=null;endTalk()}wipe(()=>{room=-1;foes=[];balls=[];bits=[];battle=null;if(player.hp<player.max&&save.act!==1)heal(9);Object.assign(player,{x:p.x,y:p.y+11,vx:0,vy:0,ang:Math.PI/2});facing='down';resize();cam.fx=cam.fy=null;refresh();music()})}
+ save.at=[places[id].x,places[id].y+10];sfx.door();wipe(()=>roomIn(id))}
+function leave(){const p=room===12?hutIn:places[room];if(!p||fade.on)return;if(talk.on){talk.done=null;endTalk()}sfx.door();wipe(()=>{room=-1;foes=[];balls=[];bits=[];battle=null;if(player.hp<player.max&&save.act!==1)heal(9);Object.assign(player,{x:p.x,y:p.y+11,vx:0,vy:0,ang:Math.PI/2});facing='down';resize();cam.fx=cam.fy=null;refresh();music()})}
 /* The part of a room that never changes is painted once. The picture starts at (-150,-110). */
 function shell(id){return floors[id]??=(()=>{const c=document.createElement('canvas'),old=g,s=seed,r=inside[id];c.width=600;c.height=460;g=c.getContext('2d');g.translate(150,110);seed=id*31+7;cutaway(r)
  if(id>0){r.y0=Math.floor(Math.min(r.top(150),r.top(r.l)));for(let x=r.l-9;x<r.r+9;x++)box(x,r.top(clamp(x,r.l,r.r))-r.h-6,1,232-(r.top(clamp(x,r.l,r.r))-r.h),'#2a1c2c');for(let x=r.l-11;x<r.r+11;x++){const y=r.top(clamp(x,r.l,r.r))-r.h-8;box(x,y,1,3,'#120c18');box(x,226,1,3,'#120c18')}for(const x of [r.l-11,r.r+9])box(x,r.top(r.l)-r.h-8,2,237-(r.top(r.l)-r.h),'#120c18')
@@ -48,19 +48,19 @@ function farm(j){const s=plotStage(j),i=s===1?eco.crop:eco.plants[j],crop=crops[
  if(s===1){if(!eco.seeds[i]){const o=eco.seeds.findIndex(n=>n>0);if(o<0){toast('No seeds left. The market sells more.');return}eco.crop=o;return farm(j)}eco.seeds[i]--;eco.plants[j]=i;plots[j]=2}
  if(s===2){plots[j]=Date.now()+crop.ms*[1,.7,.5][eco.levels[2]];spit(p.x,p.y-6,16,'#8fe3ff',60)}
  if(s===3){const n=1+eco.levels[3];save.crops+=n;eco.stock[i]+=n;plots[j]=0;pop(p.x,p.y-24,'+'+n+' '+crop.name);spit(p.x,p.y-6,14,crop.color,80);if(save.jobs[2]===1)toast('Maya will be glad of that.')}
- player.swing=.2;player.len=.2;player.id++;beep(310+s*130);persist()}
+ player.swing=.2;player.len=.2;player.id++;[sfx.till,sfx.sow,sfx.water,sfx.harvest][s]();persist()}
 
 /* ---------- the sentinel ---------- */
 function startArena(){battle={rings:[],over:false,mad:false};foes=[{boss:true,kind:'s',x:150,y:142,z:0,r:18,hp:14,full:14,state:'wait',t:1.4,n:0,vx:0,vy:0,mark:0}];Snd.play('trial');hint('Dodge when its eyes turn red. Strike when it is tired.')}
 function stepBoss(f,dt){if(battle.over||locked())return;f.t-=dt;const d=dist(f.x,f.y)||1,ux=(player.x-f.x)/d,uy=(player.y-f.y)/d,mad=f.hp<=7
  if(mad&&!battle.mad){battle.mad=true;foe('b',95,150);foe('b',205,150);toast('It calls for help.')}
- if(f.state==='wait'){f.x+=ux*26*dt;f.y+=uy*20*dt;if(f.t<=0){f.state=f.n++%2?'aim':'wind';f.t=mad?.48:.66;Snd.tone('sawtooth',90,.5,.16,180)}}
+ if(f.state==='wait'){f.x+=ux*26*dt;f.y+=uy*20*dt;if(f.t<=0){f.state=f.n++%2?'aim':'wind';f.t=mad?.48:.66;sfx.growl({pan:(f.x-150)/200})}}
  else if(f.state==='wind'){if(f.t<=0){f.state='jump';f.t=.46;f.to=[player.x,player.y];f.from=[f.x,f.y]}}
- else if(f.state==='jump'){const k=1-clamp(f.t/.46,0,1);f.x=lerp(f.from[0],f.to[0],k);f.y=lerp(f.from[1],f.to[1],k);f.z=Math.sin(k*Math.PI)*46;if(f.t<=0){f.z=0;f.state='tired';f.t=mad?1.25:1.6;battle.rings.push({x:f.x,y:f.y,r:14,hit:false});shake(9);sfx.thunder();spit(f.x,f.y,22,['#e3b98a','#ac6a4c'],120,30);if(d<26)hurt(f)}}
- else if(f.state==='aim'){f.dir=[ux,uy];if(f.t<=0){f.state='rush';f.t=.75;sfx.dash()}}
- else if(f.state==='rush'){f.x+=f.dir[0]*265*dt;f.y+=f.dir[1]*190*dt;if(d<24)hurt(f);if(((f.x-150)/72)**2+((f.y-157)/30)**2>1||f.t<=0){f.x=lerp(f.x,150,.06);f.y=lerp(f.y,157,.06);f.state='tired';f.t=mad?1.2:1.5;shake(7);sfx.hit();spit(f.x,f.y-14,14,'#e3b98a',90)}}
+ else if(f.state==='jump'){const k=1-clamp(f.t/.46,0,1);f.x=lerp(f.from[0],f.to[0],k);f.y=lerp(f.from[1],f.to[1],k);f.z=Math.sin(k*Math.PI)*46;if(f.t<=0){f.z=0;f.state='tired';f.t=mad?1.25:1.6;battle.rings.push({x:f.x,y:f.y,r:14,hit:false});shake(9);sfx.slam({pan:(f.x-150)/200});spit(f.x,f.y,22,['#e3b98a','#ac6a4c'],120,30);if(d<26)hurt(f)}}
+ else if(f.state==='aim'){f.dir=[ux,uy];if(f.t<=0){f.state='rush';f.t=.75;sfx.charge()}}
+ else if(f.state==='rush'){f.x+=f.dir[0]*265*dt;f.y+=f.dir[1]*190*dt;if(d<24)hurt(f);if(((f.x-150)/72)**2+((f.y-157)/30)**2>1||f.t<=0){f.x=lerp(f.x,150,.06);f.y=lerp(f.y,157,.06);f.state='tired';f.t=mad?1.2:1.5;shake(7);sfx.block();spit(f.x,f.y-14,14,'#e3b98a',90)}}
  else if(f.state==='tired'&&f.t<=0){f.state='wait';f.t=mad?.55:.9}
  for(const r of battle.rings){r.r+=dt*92;if(!r.hit&&Math.abs(Math.hypot(player.x-r.x,(player.y-r.y)*1.7)-r.r)<8){if(hurt(r))r.hit=true}}battle.rings=battle.rings.filter(r=>r.r<78)}
-function bossHit(f,n){if(battle.over)return;const tired=f.state==='tired';f.hp-=tired?n:Math.min(n,1)*.5;f.flash=T+110;hitStop=.05;shake(3);sfx.hit();spit(f.x,f.y-22,10,tired?['#ffd34a','#fff3b8']:['#987ac8'],100);if(!tired)pop(f.x,f.y-52,'Guarded','#c9a7ff')
- if(f.hp<=0){battle.over=true;f.dead=true;foes=foes.filter(o=>o===f);hitStop=.25;flash=.7;sfx.spark();spit(f.x,f.y-20,60,['#ffd34a','#987ac8','#fff3b8'],170,40);heal(9);const first=!save.victory;save.victory=true;persist();music();later(.5,()=>say(first?[['Arshad','You were guarding something. This seal.'],['Arshad','It fits the vault deep in Wildwood.']]:[['Arshad','Good fight. Same time tomorrow?']]))}}
+function bossHit(f,n){if(battle.over)return;const tired=f.state==='tired';f.hp-=tired?n:Math.min(n,1)*.5;f.flash=T+110;hitStop=.05;shake(3);sfx.clang();spit(f.x,f.y-22,10,tired?['#ffd34a','#fff3b8']:['#987ac8'],100);if(!tired)pop(f.x,f.y-52,'Guarded','#c9a7ff')
+ if(f.hp<=0){battle.over=true;f.dead=true;foes=foes.filter(o=>o===f);hitStop=.25;flash=.7;sfx.win();spit(f.x,f.y-20,60,['#ffd34a','#987ac8','#fff3b8'],170,40);heal(9);const first=!save.victory;save.victory=true;persist();music();later(.5,()=>say(first?[['Arshad','You were guarding something. This seal.'],['Arshad','It fits the vault deep in Wildwood.']]:[['Arshad','Good fight. Same time tomorrow?']]))}}
 function rings(){for(const r of battle.rings){g.strokeStyle='#ffe0a0';g.lineWidth=3;g.globalAlpha=clamp(1.3-r.r/78,0,1);g.beginPath();g.ellipse(r.x,r.y,r.r,r.r/1.7,0,0,7);g.stroke();g.globalAlpha=1}}

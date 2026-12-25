@@ -12,19 +12,21 @@
 </head>
 <body>
 <div id="splash"><canvas id="valley" aria-hidden="true"></canvas>
+<div id="ember" aria-hidden="true"><i></i><b>Arshad Aiyoob</b></div>
 <h1 class="aloud">Arshad Aiyoob</h1>
-<div id="role"><p>Site reliability engineer by day, app maker by night</p><span class="status">Available for hire</span><span class="place">Sri Lanka</span></div>
+<div id="role" hidden><p>Site reliability engineer by day, app maker by night</p><span class="status">Available for hire</span><span class="place">Sri Lanka</span></div>
 <claude-share id="share"></claude-share>
-<nav id="shore" aria-label="Apps I’m making now" hidden></nav>
+<button class="panel" id="titleSound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 18 16"><path d="M1 5h3l5-4v14l-5-4H1z"/><path class="waves" d=""/></svg></button>
+<div id="startRow" hidden><button id="continue" class="big" hidden><span>Continue the story</span></button><button id="start" class="big"><span>Play The Last Lantern</span></button><button id="justWork"><span>My work</span></button><button id="aboutMe"><span>About me</span></button><button id="hello"><span>Say hello</span></button></div>
+<nav id="crew" aria-label="Apps I’m making now" hidden></nav>
 <div id="bubble" hidden><span class="aloud" id="bubbleAloud" aria-live="polite"></span><p aria-hidden="true"><span id="said"></span><span id="unsaid"></span></p></div>
-<div id="loadUI"><div id="track"><div id="fill"></div></div><div role="status" id="loadLabel">Lighting the windows</div><button id="retry" hidden>Try again</button>
-<div id="startRow" hidden><button id="continue" class="big" hidden>Continue the story</button><button id="start" class="big">Play The Last Lantern</button><button id="justWork">My work</button><button id="aboutMe">About me</button><button id="hello">Say hello</button></div></div></div>
+<div id="loadLabel" role="status">Lighting the fire</div><button id="retry" hidden>Try again</button></div>
 <main inert>
 <canvas id="world" aria-label="Arshad’s village. Walk with the arrow keys or WASD. Space talks, opens doors and swings the lantern."></canvas>
 <div id="labels"></div>
 <header><button id="who" class="panel" aria-label="Arshad Aiyoob, available for hire. Open my work"><img id="face" alt="" src="img/arshad.jpg"><span><b>Arshad Aiyoob</b><span class="status">Available for hire</span></span></button><canvas id="hearts" role="img"></canvas></header>
 <aside><button id="score" class="panel" aria-label="Backpack"><svg viewBox="0 0 20 20" width="28" height="28" shape-rendering="crispEdges"><path fill="#ffdb91" d="M6 1h8v4h-2V3H8v2H6Z"/><path fill="#c06939" d="M4 4h12v2h2v5h2v7h-3v1H3v-1H0v-7h2V6h2Z"/><path fill="#ffb951" d="M4 5h12v6H4ZM5 13h10v5H5Z"/><path fill="#733427" d="M5 11h10v2H5ZM8 9h4v5H8Z"/><path fill="#ffe585" d="M9 10h2v3H9Z"/></svg><span id="count">0</span></button>
-<button class="panel" id="sound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 18 16"><path d="M1 5h3l5-4v14l-5-4H1z"/><path id="waves" d=""/></svg></button>
+<button class="panel" id="sound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 18 16"><path d="M1 5h3l5-4v14l-5-4H1z"/><path class="waves" d=""/></svg></button>
 <button class="panel" id="menu" aria-label="Menu"><svg viewBox="0 0 16 16"><path d="M1 2h14v2H1zm0 5h14v2H1zm0 5h14v2H1z"/></svg></button></aside>
 <button class="panel" id="mini" aria-label="Map"><canvas id="miniMap" width="330" height="210"></canvas></button>
 <div id="hands" hidden><button class="panel" id="toMake" aria-label="Make things"><canvas width="24" height="24"></canvas><span>Make</span><kbd>C</kbd></button><button class="panel" id="toBuild" aria-label="Build"><canvas width="24" height="24"></canvas><span>Build</span><kbd>F</kbd></button></div>
@@ -60,6 +62,9 @@
 <script src="js/assets.js"></script>
 <script src="js/sprites.js"></script>
 <script src="js/state.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/music.js"></script>
 <script src="js/apps.js"></script>
 <script src="js/world.js"></script>
 <script src="js/play.js"></script>
@@ -84,8 +89,10 @@
 <script src="js/quest.js"></script>
 <script src="js/atlas.js"></script>
 <script src="js/side.js"></script>
+<script src="js/pack.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/profile.js"></script>
+<script src="js/camp.js"></script>
 <script src="js/title.js"></script>
 <script src="js/main.js"></script>
 </body>

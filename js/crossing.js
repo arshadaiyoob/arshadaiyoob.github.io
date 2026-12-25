@@ -167,9 +167,9 @@ function beam(){const rocks=[],L=2700;let y=320;let s=7;const r=()=>{s=(s*16807)
  storm(){const p=clamp(this.y/L,0,1),s=clamp(1.12-p*1.3,0,1);rainy=.62*s;return s},
  step(dt){const [mx]=moveInput();this.aim=clamp(this.aim+mx*230*dt,-118,118);if(stick.point!=null)this.aim=lerp(this.aim,clamp(stick.point,-118,118),1-Math.exp(-dt*7));const drift=Math.sin(this.y/310)*12;this.v=lerp(this.v,clamp((this.aim-this.x)*2.6,-112,112),1-Math.exp(-dt*4.4));this.x=clamp(this.x+(this.v+drift)*dt,-crossEdge(),crossEdge());this.y+=dt*(58+this.y/L*22);this.safe-=dt
   this.lean=lerp(this.lean,clamp(this.v/112,-1,1),1-Math.exp(-dt*7));this.trail.push([this.x,this.y]);if(this.trail.length>70)this.trail.shift();const storm=this.storm()
-  for(const k of rocks)if(this.safe<=0&&Math.abs(k.x-this.x)<8+9*k.s&&Math.abs(k.y-this.y)<5+6*k.s){this.hull--;this.safe=2;this.v=-this.v;this.x+=Math.sign(this.x-k.x||1)*12;if(!calmMotion)shake(8);sfx.hurt();sfx.splash();spit(W/2+this.x,this.by(),24,['#d7fbff','#8b4a2b'],110,30);if(this.hull<=0){rainy=0;return endTrial(false)}}
-  while(this.passed<8&&this.y>L*(this.passed+1)/9-70){this.passed++;sfx.lamp()}
-  if((this.next-=dt)<0){this.next=5+Math.random()*5;if(storm>.35&&!calmMotion){bolt=1;sfx.thunder()}}
+  for(const k of rocks)if(this.safe<=0&&Math.abs(k.x-this.x)<8+9*k.s&&Math.abs(k.y-this.y)<5+6*k.s){this.hull--;this.safe=2;this.v=-this.v;this.x+=Math.sign(this.x-k.x||1)*12;if(!calmMotion)shake(8);sfx.bump();sfx.splash();spit(W/2+this.x,this.by(),24,['#d7fbff','#8b4a2b'],110,30);if(this.hull<=0){rainy=0;return endTrial(false)}}
+  while(this.passed<8&&this.y>L*(this.passed+1)/9-70){this.passed++;sfx.ring(523)}
+  if((this.next-=dt)<0){this.next=5+Math.random()*5;if(storm>.35&&!calmMotion){bolt=1;sfx.storm()}}
   if(Math.random()<dt*.35)sfx.bell();if(this.y>L){this.wonAt=T;rainy=0;endTrial(true);for(let i=0;i<3;i++)later(.5+i*.6,()=>sfx.bell())}},
  view:crossView,edge:crossEdge,by(){return crossView().by},
  /* where the boat is drawn: once she is safe she runs on alongside the pier by herself */

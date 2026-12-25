@@ -1,62 +1,80 @@
-/* The title is Arshad's profile: the name, Arshad by the lake, and one house for every app on the far shore. */
+/* The title is Arshad's profile and the game's front door: the name, a camp with one friend for every app, and a signpost to choose from. camp.js paints the picture. */
 let scene=null
 /* Hand-lettered capitals with room inside them, so O, D and B stay easy to tell apart */
 const letters={A:['.####.','##..##','##..##','######','##..##','##..##','##..##'],R:['#####.','##..##','##..##','#####.','####..','##.##.','##..##'],S:['.#####','##....','##....','.####.','....##','....##','#####.'],H:['##..##','##..##','##..##','######','##..##','##..##','##..##'],D:['####..','##.##.','##..##','##..##','##..##','##.##.','####..'],I:['####','.##.','.##.','.##.','.##.','.##.','####'],Y:['##..##','##..##','##..##','.####.','..##..','..##..','..##..'],O:['.####.','##..##','##..##','##..##','##..##','##..##','.####.'],B:['#####.','##..##','##..##','#####.','##..##','##..##','#####.'],' ':['...']}
-const wordWidth=str=>[...str].reduce((n,l)=>n+letters[l][0].length+1,-1)
-function lettering(str,cx,y,s){const gold=['#fffbd4','#fff5b3','#ffeb90','#ffd166','#ffb440','#ff9a36','#ff832b'],left=cx-Math.floor(wordWidth(str)*s/2)
- for(const [pad,dy,col] of [[2,3,'#170f2b'],[2,0,'#241336'],[1,1,'#9a4126'],[0,0,null]]){let x=left;for(const l of str){letters[l].forEach((row,j)=>[...row].forEach((v,k)=>{if(v==='#')box(x+k*s-pad,y+j*s+dy-pad,s+2*pad,s+2*pad,col||gold[j])}));x+=(letters[l][0].length+1)*s}}}
-function glowAt(x,y,r,c){const G=g.createRadialGradient(x,y,0,x,y,r);G.addColorStop(0,c);G.addColorStop(1,'transparent');box(x-r,y-r,r*2,r*2,G)}
-/* Five houses, five shapes. on: 0 dark while loading, 1 lit, 2 chosen */
-function shoreHouse(k,x,y,on,t){const [wall,side,roof,edge,win]=on>1?['#a8655a','#7c4555','#43305f','#ffb27a','#fff6c0']:['#543351','#302448','#211c3f','#b45a59',on?'#ffcd68':'#3d2c50']
- const gable=(cx,top,half,steep)=>{for(let j=0;j<=half;j++){box(cx-j,top+Math.floor(j*steep),j*2+1,Math.ceil(steep)+1,roof);box(cx-j,top+Math.floor(j*steep),2,Math.ceil(steep),edge)}},pane=(a,b,w=3,h=4)=>{box(a-1,b-1,w+2,h+2,roof);box(a,b,w,h,win)}
- if(k===0){box(x-11,y-15,22,15,side);box(x-11,y-15,12,15,wall);for(let j=0;j<9;j++){const w=j<4?4+j*2:11+(j-4)*.6;box(x-w,y-24+j,w*2+1,1,roof);box(x-w,y-24+j,2,1,edge)}box(x-5,y-10,11,10,roof);for(let j=0;j<9;j++){box(x-4+j,y-9+j,1,1,edge);box(x+4-j,y-9+j,1,1,edge)}pane(x-1,y-19,3,3);pane(x-9,y-11,2,4);pane(x+8,y-11,2,4)}
- if(k===1){for(const [a,h] of [[-7,16],[7,13]]){box(x+a-5,y-h,11,h,side);box(x+a-5,y-h,6,h,wall);gable(x+a,y-h-8,7,1.2);pane(x+a-2,y-h+3,5,3);pane(x+a-1,y-6,3,6)}box(x-3,y-9,6,3,edge);box(x-3,y-6,6,1,roof)}
- if(k===2){box(x-9,y-23,18,23,side);box(x-9,y-23,10,23,wall);box(x-11,y-25,22,3,roof);box(x-11,y-25,3,3,edge);[[0,12],[2,8],[5,4],[2,5]].forEach(([a,w],j)=>{box(x-7+a,y-21+j*4,w,2,on>1?['#7ff0e0','#9bd2ff','#ffc680','#d9c0ff'][j]:win)});box(x-2,y-5,5,5,roof);box(x-1,y-4,3,4,win)}
- if(k===3){box(x-10,y-11,20,11,side);box(x-10,y-11,11,11,wall);gable(x,y-24,13,1);box(x+5,y-26,4,8,side);box(x+4,y-27,6,2,edge);pane(x-7,y-8);pane(x+4,y-8);box(x-1,y-7,4,7,roof);box(x,y-6,2,6,win);if(on&&t!=null)for(let j=0;j<4;j++){const u=(t/900+j/4)%1;g.globalAlpha=(1-u)*.5;box(x+6+Math.sin(u*5+j)*3,y-29-u*12,2+u*2,2+u*2,'#d8a9c4');g.globalAlpha=1}}
- if(k===4){box(x-9,y-17,18,17,side);box(x-9,y-17,9,17,wall);for(let j=0;j<8;j++){const w=round(11*Math.sqrt(1-((7-j)/8)**2))+1;box(x-w,y-25+j,w*2,1,roof);box(x-w,y-25+j,2,1,edge)}oval(x,y-6,5,5,roof);oval(x,y-6,4,4,on>1?'#ffdf8a':edge);oval(x,y-6,2,2,win);box(x-5,y-14,3,3,win);box(x+3,y-14,3,3,win)}}
-function paintValley(){
- const c=$('#valley'),w=c.width=Math.max(150,round(innerWidth*220/innerHeight)),h=c.height=Math.max(220,round(w*innerHeight/innerWidth)),shift=round((h-220)*.62),cx=Math.floor(w/2),tall=w<230,old=g;g=c.getContext('2d')
- let state=1234;const r=n=>Math.floor(((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)*n)
- const lines=tall?['ARSHAD','AIYOOB']:['ARSHAD AIYOOB'],long=Math.max(...lines.map(wordWidth)),s=tall?Math.floor((w-16)/long):clamp(Math.floor(w*.8/long),2,4),nameY=tall?round(h*.05)+2:12,nameEnd=nameY+lines.length*7*s+(lines.length-1)*(s+3)+3
- const hx=round(w*(tall?.15:.2)),bank=tall?184:151,deep=tall?202:181,from=tall?0:round(w*.4),to=tall?w:round(w*.965),span=(to-from)/5
- const houses=apps.map((a,k)=>({x:round(from+span*(k+.5)),y:(k%2?134:143)+shift,span}))
- const sky=g.createLinearGradient(0,0,0,h),base=(143+shift)/h;[['#0d1031',0],['#292355',.22],['#694582',.48],['#dc757e',.72],['#ffbd83',.9],['#ffd9a0',1]].forEach(([q,k])=>sky.addColorStop(k*base,q));sky.addColorStop(1,'#ffd9a0');box(0,0,w,h,sky)
- for(let i=0;i<w*.75;i++){const x=r(w),y=r(85+shift);if(y>nameEnd-2&&y<nameEnd+17&&Math.abs(x-cx)<72)continue;box(x,y,1,1,['#f5ccff77','#fef4e099','#bde0ff66'][r(3)]);if(!r(15)){box(x-1,y,3,1,'#fff1c7');box(x,y-1,1,3,'#fff1c7')}}
- const moonX=tall?round(w*.82):Math.min(w-15,Math.max(round(w*.9),cx+(long*s>>1)+24)),moonY=tall?nameEnd+round((h-220)*.24)+29:cx+(long*s>>1)+12>w-15-9?nameEnd+16:32;glowAt(moonX,moonY,34,'#ffdc9688');oval(moonX,moonY,9,9,'#fff6cb');for(const [a,b,q] of [[4,3,3],[-5,-3,2],[1,6,1],[6,-4,1]])oval(moonX+a,moonY+b,q,q,'#ffe7ae')
- g.translate(0,shift)
- for(let i=0;i<w/5;i++){const x=r(w),y=66+r(42),size=6+r(35);for(let j=0;j<5;j++)box(x+r(10),y+j*2,size+r(13),2,j===4?'#ffce9c88':'#bd678f99')}
- const pine=(x,y,s,color)=>{box(x-1,y-s,2,s,color);for(let j=1;j<s-2;j++){const d=Math.floor(j*.22*(.58+.42*((j%7)/6)));box(x-d,y-s+j,2*d+1,1,color);if(j%7===6)box(x-d-1,y-s+j+1,d*2+3,1,color)}}
- for(let layer=0;layer<3;layer++){let rise=0;const color=['#9c567b','#643f71','#392e5b'][layer];for(let x=0;x<w;x++){rise=rise*.92+r(3)-1;const y=round(105+layer*13+rise+9*Math.cos(x*.049+layer*4)+5*Math.sin(x*.087+layer)-12*Math.abs(x-cx)/cx);box(x,y,1,143-y,color);if(layer&&!r(3))pine(x,y+2,4+r(9),color)}}
- const lake=g.createLinearGradient(0,143,0,h-shift);lake.addColorStop(0,'#8c5183');lake.addColorStop(.25,'#5a3d74');lake.addColorStop(.6,'#2b2656');lake.addColorStop(1,'#10112a');box(0,143,w,h-shift-143,lake)
- for(let i=0;i<w*1.7;i++)box(r(w),145+r(deep-141),2+r(11),1,'#ab79bc44');for(let i=0;i<60;i++)box(moonX+r(42)-21,145+r(deep-149),2+r(11),1,'#ffd9a966')
- /* the far shore, stepped so every second house stands higher */
- for(let x=Math.max(0,from-26);x<w;x++){const k=clamp(Math.floor((x-from)/span),0,4),up=x<from?Math.max(0,(x-from+26)/26*3):k%2?10:2,y=round(143-up)+(r(3)?0:1);box(x,y,1,146-y,'#282140');if(!r(3))box(x,y,1,1,'#7a4660')}
- for(const o of houses)for(let j=0;j<12;j++)box(o.x+r(19)-10,147+r(26),2+r(5),1,j%3?'#ffbe7155':'#ffe0a066')
- for(let x=0;x<w;x++){const d=Math.abs(x-cx)/cx;let y=round(deep-(tall?16:33)*d+4*Math.sin(x/19));if(x<hx+23)y=Math.min(y,bank+Math.max(0,x-hx-12));box(x,y,1,h,'#10112a');if(x<hx+20)box(x,y-r(3),1,4,['#954453','#e67b4b','#703a59'][r(3)]);if(!tall&&(x<hx-22||x>w*.975)&&!r(4))pine(x,y+4,15+r(24)+round(54*d**5),'#161532');if(!tall&&(x<hx-30||x>w*.985)&&!r(5))pine(x,y+14,23+r(48),'#0d0e24')}
- for(let i=0;i<w/6;i++){const x=r(w),y=deep-30+r(h-shift-deep+20);box(x,y,1,1,'#ffd563');glowAt(x,y,4,'#ffb23455')}
- g.setTransform(1,0,0,1,0,0);lines.forEach((l,i)=>lettering(l,cx,nameY+i*(8*s+3),s));g=old
- const u=innerWidth/w,v=innerHeight/h,len=long*s
- scene={c,w,h,u,v,shift,tall,hx,hy:bank-1+shift,houses,name:lines.join(' '),box:{left:(cx-len/2)*u,right:(cx+len/2)*u,top:nameY*v,bottom:nameEnd*v},still:c.getContext('2d').getImageData(0,0,w,h)};placeTitle();return scene}
-/* The words and buttons follow the picture */
-function placeTitle(){const {u,v,hx,hy,houses,tall}=scene,px=n=>round(n)+'px',role=$('#role').style;role.top=px(scene.box.bottom+Math.max(4,v*2.5))
- houses.forEach((o,k)=>{const b=$('#shore').children[k];if(!b)return;const s=b.style,top=(o.y-46)*v;s.left=px((o.x-o.span/2+1)*u);s.width=px((o.span-2)*u);s.top=px(top-26);s.height=px(o.y*v-top+26);const e=b.firstChild;e.textContent=u*o.span<100&&apps[k].short||apps[k].name;const half=e.offsetWidth/2,mid=o.x*u;e.style.marginLeft=px(Math.max(0,half+4-mid)-Math.max(0,mid+half+4-innerWidth))})
- const b=$('#bubble'),x=hx*u;b.classList.toggle('beside',tall);if(tall){b.style.left=px(x+14*u);b.style.right='12px';b.style.width='auto';b.style.bottom=px(innerHeight-hy*v)}else{const left=Math.max(14,x-120);b.style.left=px(left);b.style.right='auto';b.style.width=px(Math.min(380,(houses[0].x-houses[0].span/2)*u-left-6));b.style.bottom=px(innerHeight-(hy-30)*v);b.style.setProperty('--tail',px(x-left-8))}}
+const goldC=['#fffbd4','#fff5b3','#ffeb90','#ffd166','#ffb440','#ff9a36','#ff832b'],coldC=['#4b3f66','#453a60','#3f3559','#393052','#332b4b','#2e2745','#29233f']
+/* One letter, kept: 0 cold, 1 alight, 2 white hot */
+const glyphs={};function glyph(l,s,k){return glyphs[l+s+k]??=(()=>{const rows=letters[l],c=document.createElement('canvas'),old=g;c.width=rows[0].length*s+6;c.height=7*s+8;g=c.getContext('2d');for(const [pad,dy,col] of [[2,4,'#170f2b'],[2,0,'#241336'],[1,1,k?'#9a4126':'#1c1532'],[0,0,null]])rows.forEach((row,j)=>[...row].forEach((v,i)=>{if(v==='#')box(3+i*s-pad,2+j*s+dy-pad,s+2*pad,s+2*pad,col||(k>1?j<5?'#ffffff':'#fff6c8':(k?goldC:coldC)[j]))}));if(k===1)rows.forEach((row,j)=>[...row].forEach((v,i)=>{if(v==='#'&&rows[j-1]?.[i]!=='#')box(3+i*s,2+j*s,s,1,'#ffffff')}));g=old;return c})()}
+/* The name, lit letter by letter while the game loads, with a glint going over it now and then */
+function drawName(P,t){const lines=P.name.split(' ');let n=0;const glint=calmMotion?-1:t%7000/42-20;lines.forEach((l,i)=>{let x=P.nameX;const y=P.nameY+i*(8*P.s+2);if(P.tall)x=Math.round((P.w-([...l].reduce((a,q)=>a+letters[q][0].length+1,-1))*P.s)/2);for(const q of l){const on=n<P.lit,age=on?t-(P.litAt[n]??-1e9):0,hot=on&&age<170,shine=on?clamp(1-Math.abs(glint-n*6-i*4)/9,0,1)*.42:0,up=on&&age<260?Math.round(Math.sin(age/260*Math.PI)*3):0;if(on)warm(x+3*P.s,y+3.5*P.s,8*P.s,'#ff9a3a',age<600?.5*(1-age/600)+.07:.07);g.drawImage(glyph(q,P.s,on?hot?2:1:0),x-3,y-2-up);if(shine){g.globalAlpha=shine;g.drawImage(glyph(q,P.s,2),x-3,y-2);g.globalAlpha=1}if(on&&age<700)for(let j=0;j<7;j++){const u=age/700,a=hash(n,j)*TAU;g.globalAlpha=1-u;box(x+3*P.s+Math.cos(a)*u*7*P.s,y+3*P.s+Math.sin(a)*u*5*P.s-u*8,1,1,j%2?'#ffe79a':'#ff9a3c');g.globalAlpha=1}x+=(letters[q][0].length+1)*P.s;n++}})}
+
+/* ---------- the signpost ---------- */
+const woodC=[['#5e3226','#76412f','#8a5036','#b57048'],['#c07c2c','#f2bd54','#ffd675','#fff3bd']]
+/* A plank with grain and nails. The gold one is the way into the story. An arrow end when there is room for one */
+function plank(w,h,gold,on,arrow,ring){const k='plank'+[w,h,+gold,+on,+arrow,+!!ring];return camp.cache[k]??=(()=>{const c=document.createElement('canvas'),old=g,tip=arrow?Math.floor(h/2):0;c.width=w+2;c.height=h+4;g=c.getContext('2d');const [d,m,l,hi]=woodC[gold?1:0],wide=j=>tip?w-Math.abs(j-(h-1)/2)*(tip/(h/2)):w-(j===0||j===h-1?1:0);
+ for(let j=-1;j<=h+1;j++)box(0,1+j,wide(clamp(j,0,h-1))+(j<0||j>h-1?-1:1),1,ring?'#ffffff':'#26172c');for(let j=0;j<h;j++){const W0=Math.floor(wide(j))-1;for(let x=1;x<W0;x++){const q=blobs(x*.35+j*31,j*3+w,5),e=j===0||x===1;box(x,1+j,1,1,e?hi:j>=h-2?d:gold?q>.74?m:l:q>.8?d:on?l:q<.3?l:m)}if(j>1&&j<h-3&&hash(j,w)>.72)box(3+hash(j,3)*(W0-20),1+j,8+hash(j,5)*9,1,gold?'#eeb449':'#6a3a2a')}
+ for(const x of [3,(tip?w-tip:w)-5])for(const y of [3,h-4]){box(x,1+y,1,1,'#2e1c2c');box(x,y,1,1,gold?'#fff6cc':'#e0b48a')}g=old;return c})()}
+function drawSign(P,t){const n=nightK(camp.clock),rise=P.rise,sel=P.planks.find(q=>q.b===P.pickB)||P.planks[0];if(!P.planks.length)return
+ if(P.board){const b=P.board,x=P.tall?b.x:b.x+Math.round(b.w*.16),y0=b.y+b.h-1,y1=P.tall?0:Math.round(hillAt(P,x+3)+5);if(!P.tall){for(let j=y0;j<y1;j++){box(x,j,8,1,'#26172c');box(x+1,j,6,1,'#7d4632');box(x+1,j,1,1,'#b57048');if(hash(3,j)>.62)box(x+2+hash(j,1)*2,j,2,1,'#5e3226');box(x+6,j,1,1,'#5e3226')}oval(x+4,y1,9,2,'#26172c66');for(let i=0;i<9;i++)box(x-4+i*2,y1-2-(i*7%3),1,3+(i*7%3),i%2?'#6cba50':'#479a49')}}
+ const on0=document.activeElement,seen0=on0?.matches?.(':focus-visible');P.planks.forEach((q,i)=>{const ring=on0===q.b&&seen0,e=clamp(rise*2.2-i*.16,0,1),off=Math.round((1-e)*(1-e)*-(q.x+q.w+10)),on=q===sel;if(P.tall&&e<1){g.globalAlpha=e;}g.drawImage(plank(q.w,q.h,q.gold,on,q.arrow,ring),q.x+(P.tall?0:off),q.y-1);if(n>.05&&!on){g.globalAlpha=(P.tall?e:1)*n*.34;g.drawImage(washed(plank(q.w,q.h,q.gold,on,q.arrow),'#10143a'),q.x+(P.tall?0:off),q.y-1)}g.globalAlpha=1})
+ /* the lantern goes to whichever plank is chosen */
+ if(sel&&rise>=1){const L=P.lamp,tx=sel.x+sel.w-(sel.arrow?Math.floor(sel.h/2)+1:9),ty=sel.y+sel.h*.5;if(L.x==null||calmMotion){L.x=tx;L.y=ty}else{L.x=lerp(L.x,tx,.24);L.y=lerp(L.y,ty,.24)}const sw=calmMotion?0:Math.sin(t/420)*1.2,x=Math.round(L.x+sw),y=Math.round(L.y);warm(x,y+2,P.tall?22:30,'#ffb24a',.5+.06*Math.sin(t/120));box(Math.round(L.x),y-7,1,3,'#26172c');frame(x-3,y-4,7,9,'#ffc04a','#26172c');box(x-4,y-5,9,2,'#26172c');box(x-2,y-6,5,1,'#26172c');box(x-1,y-2,3,5,'#fffbd8');box(x-4,y+5,9,1,'#26172c')}}
+
+/* ---------- the opening: a cold camp, a falling star, and the light coming back ---------- */
+const intro={k:0,over:false,last:0,quick:false,done:null}
+const introFor=()=>hasSave?1500:2700
+function stepIntro(now,share){const dt=Math.min(60,now-(intro.last||now));intro.last=now;if(intro.over)return;if(calmMotion||intro.quick&&share===1)intro.k=share===1?1:0;else intro.k=Math.min(1,.16+share*.841,intro.k+dt/introFor());const lit=intro.k>=1?12:Math.floor(clamp((intro.k-.34)/.5,0,1)*12);while(scene.lit<lit)scene.litAt[scene.lit++]=calmMotion||intro.quick?-1e9:now;if(intro.k>=1){intro.over=true;intro.done?.()}}
+const introDone=()=>new Promise(r=>{if(intro.over)r();else intro.done=r}),skipIntro=()=>{intro.quick=true}
+/* The dark, with a ragged round hole in it */
+function veil(P,k,r){const [x,y]=P.fire;for(let j=0;j<P.h;j+=2){const d=(j+1-y+8)*1.12,at=q=>Math.abs(d)<q?Math.round(Math.sqrt(q*q-d*d)/2)*2:0;for(const [q,a] of [[r,1],[r*.8,.5],[r*.6,.28]]){const w=at(q+Math.sin(j*.7)*2);g.globalAlpha=a;if(!w)box(0,j,P.w,2,'#0b0a1c');else{box(0,j,x-w,2,'#0b0a1c');box(x+w,j,P.w-x-w,2,'#0b0a1c')}}}g.globalAlpha=1}
+const smooth0=u=>{u=clamp(u,0,1);return u*u*(3-2*u)}
+function fallStar(P,k,t){const u=clamp(k/.2,0,1);if(u>=1)return;const q=v=>[P.fire[0]-(1-v)*P.w*.22,P.fire[1]-6-(1-v*v)*P.fire[1]*.62];for(let i=0;i<20;i++){const v=u-i*.012;if(v<0)break;const [x,y]=q(v);g.globalAlpha=(1-i/20);box(x,y,i<4?3:i<10?2:1,i<4?3:i<10?2:1,i<3?'#ffffff':i<9?'#ffe79a':'#ff9a3c')}g.globalAlpha=1;const [x,y]=q(u);warm(x,y,26,'#ffd98a',.7)}
+function drawTitle(now,share){const P=scene,k=intro.k,t=calmMotion?700:now;asCamp(P.c,()=>{const open=k>=1,fire=open?1:k<.2?0:k<.3?(k-.2)*16:lerp(1.6,1,smooth0((k-.3)/.25)),far0=Math.hypot(P.w,P.h),reach=open?1e4:k<.2?0:lerp(18,far0*1.1,((k-.2)/.8)**1.7);if(open&&P.rise<1)P.rise=calmMotion?1:Math.min(1,P.rise+.035)
+  drawCamp(P,t,{fire,reach,pick:speech.pick});if(!open){veil(P,k,reach);fallStar(P,k,t)}if(open)drawSign(P,t);drawName(P,t);if(leaving.at!=null)punch(P,now)})
+ if(!calmMotion){const z=1-smooth0((k-.24)/.62),q=P.c.style;if(z>0){const zoom=1+1.5*z;q.transformOrigin=P.fire[0]*P.px+'px '+P.fire[1]*P.px+'px';q.transform=`translate(${round((P.iw/2-P.fire[0]*P.px)*z)}px,${round((P.ih*.62-P.fire[1]*P.px)*z)}px) scale(${zoom.toFixed(4)})`}else if(q.transform)q.transform=''}}
+/* Going in: the picture opens from the fire outwards and the village is already there behind it */
+const leaving={at:null};function leaveTitle(){if(leaving.at==null&&!calmMotion)leaving.at=performance.now()}
+function punch(P,now){const r=smooth0((now-leaving.at)/560)*Math.hypot(P.w,P.h),[x,y]=P.fire;for(let j=0;j<P.h;j+=2){const d=j+1-y,w=Math.abs(d)<r?Math.round(Math.sqrt(r*r-d*d)/3)*3:0;if(w){box(x-w-2,j,2,2,'#ffcf7a');box(x+w,j,2,2,'#ffcf7a');g.clearRect(x-w,j,w*2,2)}}}
+
+/* ---------- where the words and buttons go ---------- */
+function paintValley(){const c=$('#valley'),was=scene;camp.cache={};scene=campPlan();Object.assign(scene,{c,lit:intro.k>=1?12:was?.lit||0,litAt:was?.litAt||[],rise:was?.rise||0,lamp:{x:null,y:null},pickB:was?.pickB||null});c.width=scene.w;c.height=scene.h;c.style.width=scene.w*scene.px+'px';c.style.height=scene.h*scene.px+'px';placeTitle();return scene}
+function placeTitle(){const P=scene,{px,tall}=P,css=n=>n*px+'px',role=$('#role'),R0=role.style,row=[...$('#startRow').children].filter(b=>!b.hidden),up=n=>Math.ceil(n/px)
+ P.box={left:P.nameX*px,right:(P.nameX+40*P.s)*px,top:P.nameY*px,bottom:P.nameEnd*px}
+ /* the board under the name */
+ const bw=tall?Math.min(P.w-8,up(620)):Math.max(41*P.s+2,up(330)),bx=tall?Math.round((P.w-bw)/2):P.nameX-3;R0.left=css(bx);R0.width=css(bw);R0.height='auto';R0.top=css(P.nameEnd+up(9));const bh=up(role.offsetHeight||48);R0.height=css(bh);P.board={x:bx,y:P.nameEnd+up(9),w:bw,h:bh}
+ P.planks=[];if(row.length){const y0=P.board.y+bh+up(8),H1=up(P.ih<560?46:56),H2=up(P.ih<560?44:50),add=(b,x,y,w,h,arrow)=>{P.planks.push({b,x,y,w,h,arrow,gold:b.classList.contains('big')});Object.assign(b.style,{left:css(x),top:css(y),width:css(w),height:css(h)})}
+  /* in rows: the way in first, the rest side by side under it */
+  const inRows=(x0,w0,base,gap)=>{const first=row.length>4?2:1,rest=row.slice(first),w3=Math.floor((w0-gap*2)/3),w1=first>1?w0-w3-gap:w0;row.slice(0,first).forEach((b,i)=>add(b,i?x0+w1+gap:x0,base-gap-H1,i?w3:w1,H1,false));rest.forEach((b,i)=>add(b,x0+i*(w3+gap),base,i===2?w0-(w3+gap)*2:w3,H2,false))}
+  if(tall){const w0=Math.min(P.w-up(10)*2,up(620));inRows(Math.round((P.w-w0)/2),w0,P.h-up(Math.max(12,P.ih*.022))-H2,up(8))}
+  else{const gap=up(7),need=H1+(row.length-1)*(H2+gap),two=y0+need>P.h-up(14),wide=Math.min(up(clamp(P.iw*.27,270,430)),Math.round(P.w*.42));if(two)inRows(bx,Math.round(P.w*.46),y0+H1+up(8),up(8));else{let y=y0;row.forEach((b,i)=>{const h=i?H2:H1,w=i?Math.round(wide*[.8,.74,.78,.72][i-1]):wide;add(b,bx+(i?[3,0,4,1][i-1]:0),y,w,h,true);y+=h+gap})}}}
+ /* a name over every friend */
+ P.friends.forEach((o,k)=>{const b=$('#crew').children[k];if(!b)return;const e=b.firstChild,mid=o.x*px,lift=up(29),top=P.row-(tall?27:22)-lift-(k%2?up(30):0);e.textContent=o.span*px<104&&apps[k].short||apps[k].name;Object.assign(b.style,{left:css(Math.round(o.x-o.span/2)+1),width:css(Math.round(o.span)-2),top:css(top),height:css(o.y+3-top)});const half=e.offsetWidth/2;e.style.marginLeft=(Math.max(0,half+4-mid)-Math.max(0,mid+half+4-P.iw))+'px'})
+ /* the sound button keeps clear of the name */
+ $('#titleSound').style.top=tall?role.offsetTop+role.offsetHeight+10+'px':''
+ /* and what Arshad says, next to the log */
+ const b=$('#bubble'),q=b.style,[mx,my]=P.me;b.classList.toggle('beside',tall);if(tall){q.left=css(mx+17);q.right='10px';q.width='auto';q.top='auto';q.bottom=P.ih-(my+2)*px+'px'}else{const left=Math.max(css(P.w*.5|0).slice(0,-2),(mx-16)*px),w=Math.min(P.iw<900?400:480,P.iw-left-14);q.left=left+'px';q.right='auto';q.width=w+'px';q.bottom='auto';q.setProperty('--tail',mx*px-left+'px');seatBubble()}}
+/* Under Arshad, but never off the bottom of the screen */
+function seatBubble(){const P=scene,b=$('#bubble');if(!P.tall)b.style.top=Math.min((P.me[1]+9)*P.px,P.ih-b.offsetHeight-8)+'px'}
+
+/* ---------- what Arshad says ---------- */
 const whereNow=()=>'Sri Lanka, '+colombo().text+' there now'
-/* What Arshad says. The whole line is laid out at once, so the bubble does not grow while the words appear */
-const greeting=()=>innerHeight<700&&innerWidth<innerHeight?'Hi, I’m Arshad. By day I keep payments up. By night I build little tools. They live across the lake.':'Hi, I’m Arshad. By day I keep payments up. By night I build little tools with big personalities. They live across the lake.',speech={text:'',n:0,pick:-1,back:0}
-function speak(text,pick=-1){speech.pick=pick;if(speech.text===text)return;speech.text=text;speech.n=calmMotion?text.length:0;$('#bubble').dataset.says=text;$('#bubbleAloud').textContent=text;showSpeech()}
+/* The whole line is laid out at once, so the bubble does not grow while the words appear */
+const speech={text:'',n:0,pick:-1,idle:0,turn:0}
+const hiThere=()=>innerHeight<700?'Hi, I’m Arshad. By day I keep payments up. By night I build little tools. These are the five.':'Hi, I’m Arshad. By day I keep payments up. By night I build little tools with big personalities. Pull up a log and meet the five.'
+const skyLine=()=>{const n=nightK(camp.clock)>.4;return'The sky up there keeps Sri Lanka time. It is '+colombo().text+' now'+(n&&camp.moon?', and that is tonight’s moon.':'.')}
+const farLine=()=>save.act===3?'The land past the village gates goes on for as long as you can walk.':save.act===1?'The lighthouse is still dark. '+(4-save.lights.length)+(save.lights.length===3?' spark is':' sparks are')+' out there.':'That is my village down there. You can walk round it.'
+function speak(text,pick=-1,quiet=false){speech.pick=pick;speech.idle=0;if(speech.text===text)return;speech.text=text;speech.n=calmMotion?text.length:0;$('#bubble').dataset.says=text;if(!quiet)$('#bubbleAloud').textContent=text;showSpeech();seatBubble()}
 function showSpeech(){const n=Math.floor(speech.n);$('#said').textContent=speech.text.slice(0,n);$('#unsaid').textContent=speech.text.slice(n)}
 const finishSaying=()=>{speech.n=speech.text.length;showSpeech()}
-function drawTitle(now,share){const {c,still,houses,hx,hy,w,shift}=scene,t=calmMotion?700:now,old=g,was=facing,clock=T;g=c.getContext('2d');g.putImageData(still,0,0);g.imageSmoothingEnabled=false
- const bx=(w*.62+t/260)%(w*1.2)-w*.1,by=scene.tall?163+shift:160+shift+Math.sin(t/900);box(bx-7,by,14,2,'#1b1638');box(bx-5,by+2,10,1,'#1b1638');box(bx,by-9,1,9,'#1b1638');box(bx+1,by-8,4,6,'#7c4a6e');box(bx-4,by-4,2,3,'#ffd873');glowAt(bx-3,by-2,9,'#ffb54a66')
- houses.forEach((o,k)=>{const lit=share*5>k,on=lit?speech.pick===k?2:1:0;if(on>1){glowAt(o.x,o.y-14,44,apps[k].glow+'88')}shoreHouse(k,o.x,o.y,on,t);if(on)glowAt(o.x,o.y-8,on>1?22:12,'#ff973f44');if(on>1)for(let j=0;j<9;j++)box(o.x-9+((j*7)%15)+Math.sin(t/300+j)*2,145+shift+j*3,5,1,apps[k].glow+'aa');if(share===1)pal(k,o.x,o.y-(k===1?24:25),t+k*400,on>1?1:0)})
- T=t;facing='right';hero(hx,hy,0);T=clock;facing=was;frame(hx+9,hy-10,6,8,'#ffad23');box(hx+8,hy-11,8,2,ink);box(hx+11,hy-8,2,5,'#ffffab');glowAt(hx+12,hy-6,22+Math.sin(t/130)*1.5,'#ff912b99')
- g.fillStyle='#ffed8b';for(let i=0;i<19;i++){const u=(t/80+i*19)%32;g.globalAlpha=Math.sin(u*Math.PI/32);g.fillRect(round(hx+12+Math.sin(i*4+t/740)*(i+2)),round(hy-5-u),1,1)}g.globalAlpha=1;g=old}
-/* Wiring: hovering or focusing anything makes Arshad talk about it */
-function openTitle(){const shore=$('#shore');shore.replaceChildren(...apps.map((a,k)=>{const b=document.createElement('button');b.append(document.createElement('span'));b.setAttribute('aria-label',a.name);b.onclick=()=>profile('work',k);b.dataset.line=[a.name+'. '+a.line,a.why].filter(Boolean).join(' ');b.dataset.k=k;return b}))
- const home=save.act===3?'Welcome back. Everyone is home, and the village is yours.':'Welcome back. '+(save.lights.length?save.lights.length+' of 4 sparks are home.':'The storm is still out there.')
+/* Left alone, Arshad finds something else to say. Screen readers are not told about these */
+function stepSpeech(dt){if(!speech.ready)return;if(speech.n<speech.text.length){speech.n=Math.min(speech.text.length,speech.n+dt*.066);showSpeech();return}if(calmMotion||speech.pick>=0||dlg.open)return;speech.idle+=dt;if(speech.idle>9000){speech.turn=(speech.turn+1)%3;speak([hiThere,skyLine,farLine][speech.turn](),-1,true)}}
+
+/* ---------- wiring ---------- */
+function openTitle(){const crew=$('#crew'),splash=$('#splash'),row=()=>[...$('#startRow').children].filter(b=>!b.hidden);$('#ember').hidden=true;crew.replaceChildren(...apps.map((a,k)=>{const b=document.createElement('button');b.append(document.createElement('span'));b.setAttribute('aria-label',a.name);b.onclick=()=>profile('work',k);b.dataset.line=[a.name+'. '+a.line,a.why].filter(Boolean).join(' ');b.dataset.k=k;return b}))
+ const home=save.act===3?'Welcome back. Everyone is home, the village is yours, and there is land past the gates.':'Welcome back. '+(save.lights.length?save.lights.length+' of 4 sparks are home.':'The storm is still out there.')
  for(const [s,l] of [['#continue',home],['#start',hasSave?'Start again from festival eve. This clears your sparks, coins and lamps.':'My village is also a story. The lighthouse goes dark, and every spark you bring back is something I built.'],['#justWork','Five apps I’m making now, and seven earlier projects with their code.'],['#aboutMe','Who I am, what I work with, and where each app came from.'],['#hello','A job, an app idea, or a trace nobody can read? Drop me a line.']])$(s).dataset.line=l
- const all=[...document.querySelectorAll('#splash [data-line]')],say=e=>speak(e.dataset.line,+(e.dataset.k??-1)),rest=()=>{const f=document.activeElement;f?.dataset?.line&&f.matches(':focus-visible')&&f.dataset.k!=null?say(f):speak(greeting())}
- for(const e of all){e.onpointerenter=ev=>{if(ev.pointerType==='mouse')say(e)};e.onpointerleave=rest;e.onfocus=()=>{if(speech.ready)say(e)};e.onblur=()=>speak(greeting())}
- $('#splash').onkeydown=e=>{const rows=[[...shore.children],[...$('#startRow').children].filter(b=>!b.hidden)],r=rows.findIndex(l=>l.includes(document.activeElement)),d={ArrowLeft:-1,ArrowRight:1}[e.key];if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();rows[e.key==='ArrowUp'?0:1][0].focus()}else if(d&&r>=0){e.preventDefault();const l=rows[r];l[(l.indexOf(document.activeElement)+d+l.length)%l.length].focus()}}
- $('#bubble').hidden=shore.hidden=false;placeTitle();$('#role .place').textContent=whereNow();speak(greeting());speech.ready=true}
+ const all=[...document.querySelectorAll('#splash [data-line]')],say=e=>{speak(e.dataset.line,+(e.dataset.k??-1));if(e.dataset.k==null)scene.pickB=e},rest=()=>{const f=document.activeElement;if(f?.dataset?.line&&f.matches(':focus-visible')&&f.dataset.k!=null)say(f);else{scene.pickB=row().includes(f)?f:null;speak(hiThere())}}
+ for(const e of all){e.onpointerenter=ev=>{if(ev.pointerType==='mouse')say(e)};e.onpointerleave=rest;e.onfocus=()=>{if(speech.ready)say(e)};e.onblur=()=>speak(hiThere())}
+ /* up and down along the planks, left and right to the friends and along them */
+ splash.onkeydown=e=>{const d={ArrowUp:-1,ArrowDown:1,ArrowLeft:-1,ArrowRight:1}[e.key];if(!d)return;e.preventDefault();const f=document.activeElement,flat=e.key==='ArrowLeft'||e.key==='ArrowRight',l=[...crew.children],r=row(),i=l.indexOf(f);if(i>=0){if(!flat||(i+d<0))return r[0].focus();return l[Math.min(l.length-1,i+d)].focus()}if(flat)return l[d>0?0:l.length-1].focus();const j=r.indexOf(f);r[j<0?0:(j+d+r.length)%r.length].focus()}
+ $('#bubble').hidden=crew.hidden=$('#role').hidden=false;$('#role .place').textContent=whereNow();placeTitle();splash.classList.add('open');speak(hiThere());speech.ready=true}
